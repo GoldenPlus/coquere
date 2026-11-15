@@ -2,7 +2,8 @@
 //
 // lista.json: { version: 1, desde: '2026-11-09', hasta: '2026-11-15', generada: ISO, items: [
 //   { id: 'r:patata', nombre: 'patata', cantidades: [{ cantidad: 1.5, unidad: 'kg' }], sinCantidad: false, recetas: ['Tortilla'], manual: false },
-//   { id: 'm:…', nombre: 'pilas', cantidades: [], sinCantidad: true, recetas: [], manual: true, comprado: true } ] }
+//   { id: 'm:…', nombre: 'pilas', cantidades: [], sinCantidad: true, recetas: [], manual: true, comprado: true },
+//   { id: 'b:yogur', nombre: 'yogures', cantidades: [], cantidadTexto: '12', sinCantidad: false, recetas: [], manual: false, basico: true } ] }
 
 import { UNIDADES } from './receta.js';
 import { HUECOS, esEspecial, sumarDias, inicioSemana, leerFecha, fechaISO } from './menus.js';
@@ -92,8 +93,14 @@ export function lineasDeMenu({ recetas, menus, desde, hasta }) {
     .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es', { sensitivity: 'base' }));
 }
 
-/** «1,5 kg», «3 dientes», «400 g + 2 latas», «6» (piezas) o '' (sin cantidad). */
+/** Líneas de los básicos de cada semana (de Ajustes), con su cantidad tal cual se escribió. */
+export const lineasDeBasicos = (basicos) => basicos.map((b) => ({
+  id: `b:${claveIngrediente(b.nombre)}`, nombre: b.nombre, cantidades: [], cantidadTexto: b.cantidad, sinCantidad: !b.cantidad, recetas: [], manual: false, basico: true,
+}));
+
+/** «1,5 kg», «3 dientes», «400 g + 2 latas», «6» (piezas), lo escrito en un básico («12») o '' (sin cantidad). */
 export function textoCantidades(linea) {
+  if (linea.cantidadTexto) return linea.cantidadTexto;
   return linea.cantidades
     .map((c) => (METRICAS.has(c.unidad)
       ? `${c.cantidad.toLocaleString('es-ES', { maximumFractionDigits: 2 })} ${c.unidad}` // 2,13 kg mejor que 2 ⅛ kg
@@ -104,14 +111,14 @@ export function textoCantidades(linea) {
 // ---------- Cambios (puros)
 
 /**
- * Lista nueva para unas fechas; conserva lo añadido a mano. Si son las mismas fechas (se regenera
- * tras cambiar el menú), lo ya marcado como comprado sigue marcado.
+ * Lista nueva para unas fechas, con los básicos de cada semana; conserva lo añadido a mano. Si son
+ * las mismas fechas (se regenera tras cambiar el menú), lo ya marcado como comprado sigue marcado.
  */
-export function conListaGenerada(datos, { recetas, menus, desde, hasta }, ahora = new Date()) {
+export function conListaGenerada(datos, { recetas, menus, desde, hasta, basicos = [] }, ahora = new Date()) {
   const antes = datos?.items ?? [];
   const mismas = datos?.desde === desde && datos?.hasta === hasta;
   const comprados = new Set(antes.filter((l) => l.comprado).map((l) => l.id));
-  const lineas = lineasDeMenu({ recetas, menus, desde, hasta }).map((l) => (mismas && comprados.has(l.id) ? { ...l, comprado: true } : l));
+  const lineas = [...lineasDeBasicos(basicos), ...lineasDeMenu({ recetas, menus, desde, hasta })].map((l) => (mismas && comprados.has(l.id) ? { ...l, comprado: true } : l));
   return { version: 1, desde, hasta, generada: ahora.toISOString(), items: [...lineas, ...antes.filter((l) => l.manual)] };
 }
 
@@ -131,13 +138,16 @@ export function sinMarcadas(datos) {
 
 // ---------- Mostrar y compartir
 
+export const BASICOS = 'Básicos';
+
 /**
- * Líneas por sección del súper, en el orden de `SECCIONES`; dentro de cada una, lo que falta por
- * comprar primero y lo marcado al final, cada parte por orden alfabético.
+ * Líneas por sección: primero los básicos de cada semana y luego las del súper, en el orden de
+ * `SECCIONES`; dentro de cada una, lo que falta por comprar primero y lo marcado al final, cada
+ * parte por orden alfabético.
  */
 export function porSecciones(items) {
-  const grupos = new Map(SECCIONES.map((s) => [s, []]));
-  for (const l of items) grupos.get(seccionDe(l.nombre)).push(l);
+  const grupos = new Map([BASICOS, ...SECCIONES].map((s) => [s, []]));
+  for (const l of items) grupos.get(l.basico ? BASICOS : seccionDe(l.nombre)).push(l);
   const orden = (a, b) => Number(Boolean(a.comprado)) - Number(Boolean(b.comprado)) || a.nombre.localeCompare(b.nombre, 'es', { sensitivity: 'base' });
   return [...grupos].filter(([, lineas]) => lineas.length).map(([seccion, lineas]) => ({ seccion, lineas: lineas.sort(orden) }));
 }

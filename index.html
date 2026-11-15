@@ -8,12 +8,13 @@
   <title>Coquere</title>
   <link rel="icon" href="icono.svg" type="image/svg+xml">
   <!-- versiones: generado por npm run versionar -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-g1wLshpl+3fJX5vyHgz5p4/ye5MZtFvUKFLEAVVIquc='; style-src 'self'; img-src 'self' blob: data:; connect-src https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
-  <link rel="stylesheet" href="css/app.css?v=9740520f9d">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Ld2MJ+XS/IKqiCnUUvrsHdjBFDpz3vRWW+E6I9Szqb4='; style-src 'self'; img-src 'self' blob: data:; connect-src https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+  <link rel="stylesheet" href="css/app.css?v=10f652dffd">
   <script type="importmap">
   { "imports": {
       "./js/almacen.js": "./js/almacen.js?v=2c2105c5d6",
-      "./js/compra.js": "./js/compra.js?v=d77ca3181a",
+      "./js/casa.js": "./js/casa.js?v=a4f5049ac8",
+      "./js/compra.js": "./js/compra.js?v=28049e42ae",
       "./js/config.js": "./js/config.js?v=640e00eb72",
       "./js/dom.js": "./js/dom.js?v=749c587cc2",
       "./js/equilibrio.js": "./js/equilibrio.js?v=6fd866f00c",
@@ -28,19 +29,20 @@
       "./js/hoy.js": "./js/hoy.js?v=c1934e2f88",
       "./js/ingredientes.js": "./js/ingredientes.js?v=b734b56623",
       "./js/listado.js": "./js/listado.js?v=f991ec5e74",
-      "./js/main.js": "./js/main.js?v=e020d65acf",
-      "./js/menus.js": "./js/menus.js?v=f506286cb2",
+      "./js/main.js": "./js/main.js?v=a222603771",
+      "./js/menus.js": "./js/menus.js?v=2e5295feb6",
       "./js/receta.js": "./js/receta.js?v=aaf8f429c0",
       "./js/recetas.js": "./js/recetas.js?v=89fc9e0555",
       "./js/secciones.js": "./js/secciones.js?v=97ca0b5f3e",
       "./js/tengo.js": "./js/tengo.js?v=3c41849c64",
       "./js/texto.js": "./js/texto.js?v=847e5e4645",
-      "./js/vista-compra.js": "./js/vista-compra.js?v=3c76c8f169",
+      "./js/vista-casa.js": "./js/vista-casa.js?v=5553166b87",
+      "./js/vista-compra.js": "./js/vista-compra.js?v=5ea61c60f5",
       "./js/vista-menu.js": "./js/vista-menu.js?v=f8373f98be",
       "./js/vista-tengo.js": "./js/vista-tengo.js?v=58714f8048"
   } }
   </script>
-  <script type="module" src="js/main.js?v=e020d65acf"></script>
+  <script type="module" src="js/main.js?v=a222603771"></script>
   <!-- /versiones -->
 </head>
 <body>
@@ -302,6 +304,16 @@
           <span>Equilibrio semanal (comidas y cenas)</span>
           <p class="ayuda">Lo recomendado por la Guía Fácil de Nestlé. El marcador del menú se pone en ámbar si sobra o falta.</p>
           <div id="ajustes-limites" class="limites"></div>
+        </div>
+        <div class="campo-casa">
+          <span>Básicos de cada semana</span>
+          <p class="ayuda">Entran solos en la lista de la compra, en «Básicos». La cantidad, detrás: «yogures 12».</p>
+          <div id="ajustes-basicos" class="fichas" aria-label="Básicos de cada semana"></div>
+          <div class="anadir-compra">
+            <input id="ajustes-basico" maxlength="200" placeholder="pan, fruta, yogures 12" aria-label="Añadir básicos" autocomplete="off" enterkeyhint="done">
+            <button id="ajustes-basico-anadir" type="button" class="secundario">Añadir</button>
+          </div>
+          <p id="ajustes-basicos-error" class="error" role="alert"></p>
         </div>
       </fieldset>
       <p id="ajustes-error" class="error" role="alert"></p>

@@ -395,6 +395,10 @@ button.enlace { background: none; border: 0; padding: 0 0 0 0.6rem; color: var(-
 .marcador.ok { color: var(--ok-texto); background: var(--ok-fondo); border-color: var(--ok-borde); }
 .marcador.ambar { color: var(--ambar-texto); background: var(--ambar-fondo); border-color: var(--ambar-borde); }
 .campo-limites { display: grid; gap: 0.3rem; }
+.campo-casa { display: grid; gap: 0.3rem; margin-top: 0.8rem; }
+.campo-casa .fichas:empty { display: none; }
+.campo-casa .anadir-compra { margin: 0; }
+.campo-casa .error:empty { display: none; }
 .limites { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 0.35rem 0.75rem; }
 .limites label { display: flex; align-items: center; justify-content: space-between; gap: 0.4rem; font-size: 0.9rem; }
 .limites label.sub { color: var(--suave); }

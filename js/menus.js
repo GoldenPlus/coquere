@@ -7,6 +7,8 @@
 // Hueco especial: { fecha, hueco, especial: 'fuera' | 'libre', nota: '', origen: 'manual' }, sin receta ni raciones.
 // Ocupa el hueco él solo: no se mezcla con recetas. No cuenta en la lista de la compra ni en el equilibrio.
 
+import { validarBasicos } from './casa.js';
+
 export const FICHERO_MENUS = 'menus.json';
 export const FICHERO_AJUSTES = 'ajustes.json';
 export const HUECOS = ['comida', 'cena'];
@@ -213,6 +215,7 @@ export async function guardarAjustesFamilia(cliente, cambios, autor) {
     const malos = Object.values(cambios.limitesProteinas).some((n) => !Number.isInteger(n) || n < 0 || n > 14);
     if (malos) throw new Error('Los límites del equilibrio semanal van de 0 a 14.');
   }
+  if ('basicos' in cambios) validarBasicos(cambios.basicos);
   const { datos } = await cliente.actualizar(
     FICHERO_AJUSTES,
     (d) => {

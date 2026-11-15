@@ -126,3 +126,12 @@ test('por secciones: en orden del súper, lo marcado al final; compartir solo lo
   assert.equal(textoParaCompartir([L('sal')]), 'Lista de la compra\n\n- sal');
   assert.equal(textoParaCompartir([L('sal', { comprado: true })]), '');
 });
+
+test('básicos: entran en su sección, arriba, con la cantidad tal cual', async () => {
+  const { porSecciones, textoCantidades } = await import('../js/compra.js');
+  const d = conListaGenerada(null, { recetas, menus: [E('2026-11-09', 'comida', 'l', 4)], desde: '2026-11-09', hasta: '2026-11-09', basicos: [{ nombre: 'pan', cantidad: '' }, { nombre: 'yogures', cantidad: '12' }] });
+  const grupos = porSecciones(d.items);
+  assert.equal(grupos[0].seccion, 'Básicos');
+  assert.deepEqual(grupos[0].lineas.map((l) => [l.id, textoCantidades(l)]), [['b:pan', ''], ['b:yogur', '12']]);
+  assert.ok(!grupos.slice(1).some((g) => g.lineas.some((l) => l.basico)));
+});

@@ -6,6 +6,7 @@ import {
   porSecciones, textoParaCompartir, FICHERO_LISTA,
 } from './compra.js';
 import { leerFecha } from './menus.js';
+import { basicosDe } from './casa.js';
 import { hoyISO } from './vista-menu.js';
 import { $, el, aviso, ocupado } from './dom.js';
 
@@ -66,7 +67,7 @@ function linea(l) {
       type: 'button', class: 'marca', role: 'checkbox', 'aria-checked': String(Boolean(l.comprado)),
       'aria-label': `${l.nombre}${cantidad ? `, ${cantidad}` : ''}`, onclick: () => marcar(l),
     }, el('span', { class: 'casilla', 'aria-hidden': 'true' }, l.comprado ? '✓' : ''), el('span', { class: 'nombre' }, l.nombre)),
-    el('span', { class: 'cantidad' }, cantidad || (l.manual ? '' : 'a ojo')),
+    el('span', { class: 'cantidad' }, cantidad || (l.manual || l.basico ? '' : 'a ojo')),
     el('button', {
       type: 'button', class: 'icono', title: 'Quitar de la lista', 'aria-label': `Quitar ${l.nombre} de la lista`,
       onclick: (e) => guardar(e.currentTarget, () => quitarDeLista(app.cliente, l, app.config.nombre)),
@@ -149,7 +150,9 @@ function contarRecetas() {
   const { desde, hasta } = rangoElegido();
   const n = entradasEntre(app.almacen.items('menus'), desde, hasta).length;
   const periodo = PERIODO_EN_TEXTO[$('#form-compra').periodo.value];
-  $('#compra-cuantas').textContent = n ? `${n === 1 ? '1 receta' : `${n} recetas`} en el menú ${periodo}.` : `No hay recetas en el menú ${periodo}.`;
+  const b = basicosDe(app.almacen.datos('ajustes')).length;
+  const basicos = b ? ` Y ${b === 1 ? 'el básico' : `los ${b} básicos`} de cada semana (en Ajustes).` : '';
+  $('#compra-cuantas').textContent = (n ? `${n === 1 ? '1 receta' : `${n} recetas`} en el menú ${periodo}.` : `No hay recetas en el menú ${periodo}.`) + basicos;
 }
 
 function abrirGenerar() {
@@ -162,11 +165,13 @@ function abrirGenerar() {
 async function generar(evento) {
   evento.preventDefault();
   const { desde, hasta } = rangoElegido();
-  const ok = await guardar($('#compra-ok'), () => generarLista(app.cliente, { recetas: app.almacen.items('recetas'), menus: app.almacen.items('menus'), desde, hasta }, app.config.nombre));
+  const basicos = basicosDe(app.almacen.datos('ajustes'));
+  const ok = await guardar($('#compra-ok'), () => generarLista(app.cliente, { recetas: app.almacen.items('recetas'), menus: app.almacen.items('menus'), desde, hasta, basicos }, app.config.nombre));
   if (!ok) return;
   $('#dlg-compra').close();
-  const n = app.almacen.items('lista').filter((l) => !l.manual).length;
-  aviso(n ? `Lista generada: ${n === 1 ? '1 ingrediente' : `${n} ingredientes`}.` : 'No hay recetas en el menú en esas fechas.');
+  const n = app.almacen.items('lista').filter((l) => !l.manual && !l.basico).length;
+  const ingredientes = n ? `${n === 1 ? '1 ingrediente' : `${n} ingredientes`} del menú` : 'nada del menú (no hay recetas en esas fechas)';
+  aviso(`Lista generada: ${ingredientes}${basicos.length ? ` y ${basicos.length === 1 ? '1 básico' : `${basicos.length} básicos`}` : ''}.`);
 }
 
 async function anadir(evento) {

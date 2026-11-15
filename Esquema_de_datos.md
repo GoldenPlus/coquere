@@ -132,12 +132,14 @@ La lista de la compra actual, compartida por la familia. Se genera desde el men�
 | Campo | Tipo | Notas |
 | --- | --- | --- |
 | `desde`, `hasta` | `AAAA-MM-DD` | Fechas del menú con las que se generó. Faltan si solo hay cosas añadidas a mano. |
-| `id` | texto | `r:<clave del ingrediente>` si viene del menú; `m:<aleatorio>` si se añadió a mano. |
+| `id` | texto | `r:<clave del ingrediente>` si viene del menú; `b:<clave>` si es un básico de cada semana; `m:<aleatorio>` si se añadió a mano. |
 | `nombre` | texto | El nombre más usado en las recetas para ese ingrediente (tomate y tomates se juntan). |
 | `cantidades` | lista de `{ cantidad, unidad }` | Ya escaladas a las raciones de cada comida y sumadas; varias si no se pueden sumar («400 g + 2 latas»). |
 | `sinCantidad` | sí/no | Solo «al gusto», pizca o chorro: se compra a ojo. |
 | `recetas` | lista de títulos | Para qué recetas es. |
 | `manual` | sí/no | Añadido a mano. |
+| `basico` | sí/no | Básico de cada semana (de `ajustes.json`). Falta en las demás. |
+| `cantidadTexto` | texto | Solo en básicos: la cantidad tal como se escribió («12», «6 l»); vacía si no se indicó. |
 | `comprado` | sí/no | Marcado en el súper (o ya lo hay). Falta si no está marcado. Al regenerar las mismas fechas se conserva. |
 
 La app agrupa las líneas por sección del súper a partir del nombre (`js/secciones.js`); la sección no se guarda.
@@ -154,4 +156,5 @@ Ajustes compartidos por toda la familia (los de cada dispositivo, como el token,
 | --- | --- | --- |
 | `racionesFamilia` | entero 1–50 | Raciones con las que entra una receta nueva en el menú. Si falta, 4. |
 | `categoriasFueraDelMenu` | lista de textos | Categorías que no salen al rellenar el menú automáticamente. Si falta, entran todas. |
+| `basicos` | lista de `{ nombre, cantidad }` | Lo que se compra cada semana; `cantidad` es texto libre («12», «2 barras») o vacío. Al generar la lista entran en la sección «Básicos». Hasta 100. |
 | `limitesProteinas` | objeto de enteros 0–14 | Límites del marcador de equilibrio semanal: `carne` (máx., 4), `carneRoja` (máx., 1), `pescado` (mín., 3; incluye marisco), `pescadoAzul` (mín., 1), `legumbre` (mín., 3), `huevo` (máx., 3). Los que falten, los recomendados. |
