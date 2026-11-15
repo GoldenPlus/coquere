@@ -23,3 +23,14 @@ test('lo guardado con mala forma se ignora; validar rechaza nombres vacíos', ()
   assert.throws(() => validarBasicos([{ nombre: '', cantidad: '' }]));
   assert.doesNotThrow(() => validarBasicos([{ nombre: 'pan', cantidad: '2' }]));
 });
+
+test('siempre hay: sin repetir el mismo ingrediente; lo mal guardado se ignora', async () => {
+  const { conSiempreHay, siempreHayDe, validarSiempreHay } = await import('../js/casa.js');
+  let l = conSiempreHay([], ' aceite ');
+  l = conSiempreHay(l, 'Aceites');
+  l = conSiempreHay(l, 'sal');
+  assert.deepEqual(l, ['aceite', 'sal']);
+  assert.throws(() => conSiempreHay(l, '  '));
+  assert.deepEqual(siempreHayDe({ siempreHay: ['sal', '', 3] }), ['sal']);
+  assert.throws(() => validarSiempreHay(['']));
+});

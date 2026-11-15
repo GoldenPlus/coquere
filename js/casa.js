@@ -43,3 +43,25 @@ export function validarBasicos(basicos) {
   if (!Array.isArray(basicos) || basicos.length > MAX_ELEMENTOS) throw new Error(`Como mucho ${MAX_ELEMENTOS} básicos.`);
   for (const b of basicos) leerBasico(textoBasico(b));
 }
+
+// ---------- Siempre hay en casa
+
+/** Añade algo a «Siempre hay» (sin repetir el mismo ingrediente). */
+export function conSiempreHay(lista, texto) {
+  const nombre = limpiar(texto);
+  if (!nombre) throw new Error('Escribe qué hay siempre en casa.');
+  if (nombre.length > MAX_NOMBRE) throw new Error(`Como mucho ${MAX_NOMBRE} caracteres.`);
+  if (lista.some((n) => claveIngrediente(n) === claveIngrediente(nombre))) return lista;
+  if (lista.length >= MAX_ELEMENTOS) throw new Error(`Como mucho ${MAX_ELEMENTOS}.`);
+  return [...lista, nombre];
+}
+
+export function siempreHayDe(ajustes) {
+  const lista = Array.isArray(ajustes?.siempreHay) ? ajustes.siempreHay : [];
+  return lista.filter((n) => typeof n === 'string' && n.trim());
+}
+
+export function validarSiempreHay(lista) {
+  if (!Array.isArray(lista) || lista.length > MAX_ELEMENTOS) throw new Error(`Como mucho ${MAX_ELEMENTOS} cosas en «Siempre hay».`);
+  if (lista.some((n) => typeof n !== 'string' || !limpiar(n) || n.length > MAX_NOMBRE)) throw new Error('Hay algo vacío o demasiado largo en «Siempre hay».');
+}

@@ -141,8 +141,9 @@ La lista de la compra actual, compartida por la familia. Se genera desde el men�
 | `basico` | sí/no | Básico de cada semana (de `ajustes.json`). Falta en las demás. |
 | `cantidadTexto` | texto | Solo en básicos: la cantidad tal como se escribió («12», «6 l»); vacía si no se indicó. |
 | `comprado` | sí/no | Marcado en el súper (o ya lo hay). Falta si no está marcado. Al regenerar las mismas fechas se conserva. |
+| `acabado` | sí/no | De lo que «siempre hay en casa», se ha acabado: sale para comprar en vez de en «Comprueba que tienes». Falta si no. Al regenerar las mismas fechas se conserva. |
 
-La app agrupa las líneas por sección del súper a partir del nombre (`js/secciones.js`); la sección no se guarda.
+La app agrupa las líneas por sección del súper a partir del nombre (`js/secciones.js`); la sección no se guarda. Tampoco se guarda qué va a «Comprueba que tienes»: son las líneas del menú que coinciden con `siempreHay` de `ajustes.json`, sin `acabado`.
 
 ## ajustes.json
 
@@ -157,4 +158,5 @@ Ajustes compartidos por toda la familia (los de cada dispositivo, como el token,
 | `racionesFamilia` | entero 1–50 | Raciones con las que entra una receta nueva en el menú. Si falta, 4. |
 | `categoriasFueraDelMenu` | lista de textos | Categorías que no salen al rellenar el menú automáticamente. Si falta, entran todas. |
 | `basicos` | lista de `{ nombre, cantidad }` | Lo que se compra cada semana; `cantidad` es texto libre («12», «2 barras») o vacío. Al generar la lista entran en la sección «Básicos». Hasta 100. |
+| `siempreHay` | lista de textos | Lo que siempre hay en casa (aceite, sal…). En la lista de la compra va a «Comprueba que tienes»; «Tengo» no lo da como faltante. «aceite» cubre «aceite de oliva». Hasta 100. |
 | `limitesProteinas` | objeto de enteros 0–14 | Límites del marcador de equilibrio semanal: `carne` (máx., 4), `carneRoja` (máx., 1), `pescado` (mín., 3; incluye marisco), `pescadoAzul` (mín., 1), `legumbre` (mín., 3), `huevo` (máx., 3). Los que falten, los recomendados. |

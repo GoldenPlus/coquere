@@ -7,7 +7,7 @@
 // Hueco especial: { fecha, hueco, especial: 'fuera' | 'libre', nota: '', origen: 'manual' }, sin receta ni raciones.
 // Ocupa el hueco él solo: no se mezcla con recetas. No cuenta en la lista de la compra ni en el equilibrio.
 
-import { validarBasicos } from './casa.js';
+import { validarBasicos, validarSiempreHay, conSiempreHay, siempreHayDe } from './casa.js';
 
 export const FICHERO_MENUS = 'menus.json';
 export const FICHERO_AJUSTES = 'ajustes.json';
@@ -216,6 +216,7 @@ export async function guardarAjustesFamilia(cliente, cambios, autor) {
     if (malos) throw new Error('Los límites del equilibrio semanal van de 0 a 14.');
   }
   if ('basicos' in cambios) validarBasicos(cambios.basicos);
+  if ('siempreHay' in cambios) validarSiempreHay(cambios.siempreHay);
   const { datos } = await cliente.actualizar(
     FICHERO_AJUSTES,
     (d) => {
@@ -225,6 +226,22 @@ export async function guardarAjustesFamilia(cliente, cambios, autor) {
       return JSON.stringify(nuevos) === JSON.stringify(d) ? null : nuevos;
     },
     `Ajustes de la familia: ${Object.keys(cambios).join(', ')} (por ${autor})`,
+    { lista: false },
+  );
+  return datos;
+}
+
+/** Pasa algo a «Siempre hay en casa» desde la lista de la compra, sobre la última versión de ajustes.json. */
+export async function anadirASiempreHay(cliente, nombre, autor) {
+  const { datos } = await cliente.actualizar(
+    FICHERO_AJUSTES,
+    (d) => {
+      const { items, ...actuales } = d;
+      const antes = siempreHayDe(actuales);
+      const lista = conSiempreHay(antes, nombre);
+      return lista === antes ? null : { ...actuales, version: d.version ?? 1, siempreHay: lista };
+    },
+    `Ajustes de la familia: siempre hay ${nombre} (por ${autor})`,
     { lista: false },
   );
   return datos;

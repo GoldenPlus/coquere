@@ -8,7 +8,7 @@
 import { UNIDADES } from './receta.js';
 import { HUECOS, esEspecial, sumarDias, inicioSemana, leerFecha, fechaISO } from './menus.js';
 import { escalarReceta } from './escalado.js';
-import { claveIngrediente, indiceIngredientes } from './ingredientes.js';
+import { claveIngrediente, indiceIngredientes, sirvePara } from './ingredientes.js';
 import { textoIngrediente } from './ficha.js';
 import { limpiar } from './texto.js';
 import { SECCIONES, seccionDe } from './secciones.js';
@@ -110,24 +110,43 @@ export function textoCantidades(linea) {
 
 // ---------- Cambios (puros)
 
+/** Marcas de una línea que se guardan en lista.json (faltan si no están puestas). */
+const MARCAS = ['comprado', 'acabado'];
+
 /**
  * Lista nueva para unas fechas, con los básicos de cada semana; conserva lo añadido a mano. Si son
- * las mismas fechas (se regenera tras cambiar el menú), lo ya marcado como comprado sigue marcado.
+ * las mismas fechas (se regenera tras cambiar el menú), lo marcado (comprado, se ha acabado) sigue igual.
  */
 export function conListaGenerada(datos, { recetas, menus, desde, hasta, basicos = [] }, ahora = new Date()) {
   const antes = datos?.items ?? [];
   const mismas = datos?.desde === desde && datos?.hasta === hasta;
-  const comprados = new Set(antes.filter((l) => l.comprado).map((l) => l.id));
-  const lineas = [...lineasDeBasicos(basicos), ...lineasDeMenu({ recetas, menus, desde, hasta })].map((l) => (mismas && comprados.has(l.id) ? { ...l, comprado: true } : l));
+  const marcas = new Map(antes.map((l) => [l.id, Object.fromEntries(MARCAS.filter((m) => l[m]).map((m) => [m, true]))]));
+  const lineas = [...lineasDeBasicos(basicos), ...lineasDeMenu({ recetas, menus, desde, hasta })].map((l) => (mismas ? { ...l, ...marcas.get(l.id) } : l));
   return { version: 1, desde, hasta, generada: ahora.toISOString(), items: [...lineas, ...antes.filter((l) => l.manual)] };
 }
 
-/** Marca o desmarca una línea como comprada (o «ya lo tengo»). null si no cambia nada. */
-export function conMarca(datos, id, comprado) {
+/**
+ * Pone o quita una marca de una línea: `comprado` (marcada en el súper) o `acabado` (de lo que
+ * siempre hay, se ha acabado y hay que comprarlo). null si no cambia nada.
+ */
+export function conMarca(datos, id, valor, marca = 'comprado') {
   const linea = datos.items.find((l) => l.id === id);
-  if (!linea || Boolean(linea.comprado) === comprado) return null;
-  const { comprado: _, ...resto } = linea;
-  return { ...datos, items: datos.items.map((l) => (l.id === id ? (comprado ? { ...resto, comprado: true } : resto) : l)) };
+  if (!linea || Boolean(linea[marca]) === valor) return null;
+  const { [marca]: _, ...resto } = linea;
+  return { ...datos, items: datos.items.map((l) => (l.id === id ? (valor ? { ...resto, [marca]: true } : resto) : l)) };
+}
+
+/**
+ * Separa lo que hay que comprar de lo que «siempre hay» en casa y solo hay que comprobar: líneas
+ * del menú cuyo ingrediente está en `siempreHay` («aceite» cubre «aceite de oliva») y no se han
+ * marcado como acabadas. Lo añadido a mano y los básicos siempre son para comprar.
+ */
+export function separarComprobar(items, siempreHay = []) {
+  const comprobar = (l) => !l.manual && !l.basico && !l.acabado && siempreHay.some((n) => sirvePara(n, l.nombre));
+  return {
+    aComprar: items.filter((l) => !comprobar(l)),
+    comprobar: items.filter(comprobar).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es', { sensitivity: 'base' })),
+  };
 }
 
 /** Quita las líneas marcadas. null si no hay ninguna. */
@@ -153,8 +172,8 @@ export function porSecciones(items) {
 }
 
 /** Texto para mandar por WhatsApp o similar: solo lo que falta por comprar, por secciones. */
-export function textoParaCompartir(items) {
-  const grupos = porSecciones(items.filter((l) => !l.comprado));
+export function textoParaCompartir(items, siempreHay = []) {
+  const grupos = porSecciones(separarComprobar(items, siempreHay).aComprar.filter((l) => !l.comprado));
   if (!grupos.length) return '';
   const varias = grupos.length > 1;
   const bloques = grupos.map(({ seccion, lineas }) => [
@@ -198,8 +217,11 @@ export async function quitarDeLista(cliente, linea, autor) {
   return datos;
 }
 
-export async function marcarEnLista(cliente, linea, comprado, autor) {
-  const { datos } = await cliente.actualizar(FICHERO_LISTA, (d) => conMarca(d, linea.id, comprado), `Compra: ${comprado ? 'marca' : 'desmarca'} ${linea.nombre} (por ${autor})`);
+const MENSAJES_MARCA = { comprado: ['marca', 'desmarca'], acabado: ['se ha acabado', 'sí hay'] };
+
+export async function marcarEnLista(cliente, linea, valor, autor, marca = 'comprado') {
+  const que = MENSAJES_MARCA[marca][valor ? 0 : 1];
+  const { datos } = await cliente.actualizar(FICHERO_LISTA, (d) => conMarca(d, linea.id, valor, marca), `Compra: ${que} ${linea.nombre} (por ${autor})`);
   return datos;
 }
 

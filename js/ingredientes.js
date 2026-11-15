@@ -16,6 +16,16 @@ export function claveIngrediente(nombre) {
 }
 
 /**
+ * ¿Lo que tengo sirve para este ingrediente? Mismo ingrediente (tomate/tomates) o contenido como
+ * palabras enteras: «pollo» sirve para «pechuga de pollo», pero «col» no sirve para «coliflor».
+ */
+export function sirvePara(tengo, ingrediente) {
+  const a = claveIngrediente(tengo);
+  const b = claveIngrediente(ingrediente);
+  return Boolean(a) && ` ${b} `.includes(` ${a} `);
+}
+
+/**
  * Nombres usados en las recetas, uno por clave, con la forma más usada y cuántas recetas lo llevan.
  * `excepto`: id de la receta que se está editando, para no contar sus propios ingredientes.
  */

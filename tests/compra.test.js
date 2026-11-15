@@ -135,3 +135,24 @@ test('básicos: entran en su sección, arriba, con la cantidad tal cual', async 
   assert.deepEqual(grupos[0].lineas.map((l) => [l.id, textoCantidades(l)]), [['b:pan', ''], ['b:yogur', '12']]);
   assert.ok(!grupos.slice(1).some((g) => g.lineas.some((l) => l.basico)));
 });
+
+test('siempre hay: lo del menú va a «Comprueba que tienes» salvo si se ha acabado; a mano y básicos, no', async () => {
+  const { separarComprobar, conMarca, textoParaCompartir } = await import('../js/compra.js');
+  const L = (id, nombre, extra = {}) => ({ id, nombre, cantidades: [], sinCantidad: true, recetas: [], manual: false, ...extra });
+  const items = [L('r:aceite de oliva', 'aceite de oliva'), L('r:sal', 'sal'), L('r:ajo', 'ajo'), L('m:1', 'sal gorda', { manual: true }), L('b:sal', 'sal', { basico: true })];
+  const { aComprar, comprobar } = separarComprobar(items, ['aceite', 'Sal']);
+  assert.deepEqual(comprobar.map((l) => l.id), ['r:aceite de oliva', 'r:sal']);
+  assert.deepEqual(aComprar.map((l) => l.id), ['r:ajo', 'm:1', 'b:sal']);
+  const d = conMarca({ version: 1, items }, 'r:sal', true, 'acabado');
+  assert.deepEqual(separarComprobar(d.items, ['sal']).comprobar.map((l) => l.id), []);
+  // Compartir deja fuera lo que solo hay que comprobar.
+  assert.equal(textoParaCompartir(items, ['aceite', 'sal', 'ajo']), 'Lista de la compra\n\n*Básicos*\n- sal\n\n*Despensa*\n- sal gorda');
+});
+
+test('regenerar las mismas fechas conserva «se ha acabado»', async () => {
+  const { conMarca } = await import('../js/compra.js');
+  const opciones = { recetas, menus: [E('2026-11-09', 'comida', 'l', 4)], desde: '2026-11-09', hasta: '2026-11-09' };
+  const d = conMarca(conListaGenerada(null, opciones), 'r:sal', true, 'acabado');
+  assert.equal(conListaGenerada(d, opciones).items.find((l) => l.id === 'r:sal').acabado, true);
+  assert.equal(conListaGenerada(d, { ...opciones, desde: '2026-11-08' }).items.find((l) => l.id === 'r:sal').acabado, undefined);
+});

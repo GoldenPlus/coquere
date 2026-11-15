@@ -1,18 +1,10 @@
 // «Tengo…» (RC-12): recetas ordenadas por cuántos de los ingredientes que tienes llevan, con lo que falta.
 
-import { claveIngrediente } from './ingredientes.js';
+import { claveIngrediente, sirvePara } from './ingredientes.js';
 import { SIN_CANTIDAD } from './compra.js';
 import { compararTitulos } from './texto.js';
 
-/**
- * ¿Lo que tengo sirve para este ingrediente? Mismo ingrediente (tomate/tomates) o contenido como
- * palabras enteras: «pollo» sirve para «pechuga de pollo», pero «col» no sirve para «coliflor».
- */
-export function sirvePara(tengo, ingrediente) {
-  const a = claveIngrediente(tengo);
-  const b = claveIngrediente(ingrediente);
-  return Boolean(a) && ` ${b} `.includes(` ${a} `);
-}
+export { sirvePara };
 
 /**
  * Recetas que llevan alguno de los ingredientes que tengo: [{ receta, usa: [lo que tengo que lleva], faltan: [nombres] }].

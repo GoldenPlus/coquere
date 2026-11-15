@@ -2,6 +2,7 @@
 
 import { recetasConLoQueTengo, conIngrediente } from './tengo.js';
 import { indiceIngredientes, sugerirIngredientes } from './ingredientes.js';
+import { siempreHayDe } from './casa.js';
 import { $, el } from './dom.js';
 
 let app = null;
@@ -45,7 +46,7 @@ export function pintarTengo() {
     onclick: () => { tengo = tengo.filter((x) => x !== t); pintarTengo(); },
   }, `${t} ✕`)));
   $('#tengo-vaciar').hidden = tengo.length < 2;
-  const lista = recetasConLoQueTengo(app.almacen.items('recetas'), tengo);
+  const lista = recetasConLoQueTengo(app.almacen.items('recetas'), tengo, { siempreHay: siempreHayDe(app.almacen.datos('ajustes')) });
   $('#tengo-resultados').replaceChildren(...lista.map(resultado));
   $('#tengo-resumen').textContent = !tengo.length
     ? 'Añade lo que tienes en la nevera o la despensa, uno a uno o separado por comas.'

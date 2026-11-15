@@ -373,6 +373,17 @@ button.enlace { background: none; border: 0; padding: 0 0 0 0.6rem; color: var(-
 .linea-compra.comprado .nombre, .linea-compra.comprado .cantidad { text-decoration: line-through; color: var(--suave); font-weight: 400; }
 .linea-compra.comprado .para { display: none; }
 .linea-compra .para { padding-left: 2.35rem; }
+.linea-compra .acciones { display: flex; }
+.linea-compra .para .enlace { padding: 0 0 0 0.4rem; font-size: inherit; }
+.comprobar { margin-top: 0.9rem; }
+.comprobar summary { cursor: pointer; font-weight: 600; color: var(--suave); padding: 0.3rem 0; }
+.comprobar .ayuda { margin: 0.1rem 0 0.4rem; }
+.linea-comprobar { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 0 0.5rem; padding: 0.4rem 0.4rem 0.4rem 0.8rem; }
+.linea-comprobar + .linea-comprobar { border-top: 1px solid var(--borde); }
+.linea-comprobar .nombre { overflow-wrap: anywhere; }
+.linea-comprobar .cantidad { color: var(--suave); white-space: nowrap; }
+.linea-comprobar .secundario { padding: 0.25em 0.7em; font-size: 0.85rem; }
+.linea-comprobar .para { grid-column: 1 / -1; color: var(--suave); font-size: 0.85rem; }
 .pie-compra { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.7rem 0; }
 .linea-compra .cantidad { color: var(--texto); white-space: nowrap; text-align: right; }
 .linea-compra .para { grid-column: 1 / -1; color: var(--suave); font-size: 0.85rem; }

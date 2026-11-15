@@ -17,7 +17,7 @@ import { entradasDe, inicioSemana, racionesFamilia, guardarAjustesFamilia, usosD
 import { prepararMenu, pintarMenu, hoyISO } from './vista-menu.js';
 import { prepararCompra, pintarCompra, refrescarCompra } from './vista-compra.js';
 import { prepararCasa, ponerCasa, leerCasa } from './vista-casa.js';
-import { basicosDe } from './casa.js';
+import { basicosDe, siempreHayDe } from './casa.js';
 import { menuDelDia, construirHoy, cocinarDoble, textoCocinarDoble } from './hoy.js';
 import { prepararTengo, pintarTengo } from './vista-tengo.js';
 import { GRUPOS, LIMITE_MAX, limitesProteinas } from './equilibrio.js';
@@ -200,7 +200,7 @@ function abrirAjustes() {
   f.racionesFamilia.value = racionesFamilia(app.almacen.datos('ajustes'));
   pintarCategoriasMenu(categoriasFuera(app.almacen.datos('ajustes')));
   pintarLimites(limitesProteinas(app.almacen.datos('ajustes')));
-  ponerCasa({ basicos: basicosDe(app.almacen.datos('ajustes')) });
+  ponerCasa({ basicos: basicosDe(app.almacen.datos('ajustes')), siempreHay: siempreHayDe(app.almacen.datos('ajustes')) });
   $('#dlg-ajustes').showModal();
 }
 
@@ -247,7 +247,7 @@ async function guardarAjustes(evento) {
   const limites = $('#ajustes-familia').hidden ? null : leerLimites();
   if (!$('#ajustes-familia').hidden && !limites) return void (error.textContent = `Los límites del equilibrio semanal van de 0 a ${LIMITE_MAX}.`);
   const casa = $('#ajustes-familia').hidden ? null : leerCasa();
-  if (!$('#ajustes-familia').hidden && !casa) return void (error.textContent = 'Revisa lo que has escrito en los básicos.');
+  if (!$('#ajustes-familia').hidden && !casa) return void (error.textContent = 'Revisa lo que has escrito en los básicos o en «Siempre hay».');
 
   const listo = ocupado($('#ajustes-guardar'), 'Comprobando…');
   error.textContent = '';
@@ -266,6 +266,7 @@ async function guardarAjustes(evento) {
       if (JSON.stringify([...fuera].sort()) !== JSON.stringify([...categoriasFuera(actuales)].sort())) cambios.categoriasFueraDelMenu = fuera;
       if (JSON.stringify(limites) !== JSON.stringify(limitesProteinas(actuales))) cambios.limitesProteinas = limites;
       if (JSON.stringify(casa.basicos) !== JSON.stringify(basicosDe(actuales))) cambios.basicos = casa.basicos;
+      if (JSON.stringify(casa.siempreHay) !== JSON.stringify(siempreHayDe(actuales))) cambios.siempreHay = casa.siempreHay;
       if (Object.keys(cambios).length) app.almacen.fijar('ajustes', await guardarAjustesFamilia(cliente, cambios, nueva.nombre));
     }
     guardarConfig(nueva);
@@ -363,7 +364,7 @@ function iniciar() {
   $('#btn-ajustes').addEventListener('click', abrirAjustes);
   $('#btn-nueva').addEventListener('click', abrirNuevaReceta);
   prepararFormularioReceta(app, recetaGuardada);
-  prepararCasa();
+  prepararCasa(app);
   $('#form-ajustes').addEventListener('submit', guardarAjustes);
   $('#ajustes-cancelar').addEventListener('click', () => $('#dlg-ajustes').close());
   $('#ajustes-olvidar').addEventListener('click', olvidarDispositivo);

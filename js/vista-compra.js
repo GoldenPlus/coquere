@@ -3,10 +3,11 @@
 
 import {
   generarLista, anadirALista, quitarDeLista, marcarEnLista, quitarMarcadas, textoCantidades, entradasEntre, rangoPeriodo,
-  porSecciones, textoParaCompartir, FICHERO_LISTA,
+  porSecciones, separarComprobar, textoParaCompartir, FICHERO_LISTA,
 } from './compra.js';
-import { leerFecha } from './menus.js';
-import { basicosDe } from './casa.js';
+import { leerFecha, anadirASiempreHay } from './menus.js';
+import { basicosDe, siempreHayDe } from './casa.js';
+import { sirvePara } from './ingredientes.js';
 import { hoyISO } from './vista-menu.js';
 import { $, el, aviso, ocupado } from './dom.js';
 
@@ -32,34 +33,57 @@ async function guardar(boton, accion, textoOk) {
 
 // ---------- Marcar
 
-/** Marcas tocadas que aún no se han guardado (id → comprado): se ven al instante. */
+/** Marcas tocadas que aún no se han guardado («comprado:<id>» → sí/no): se ven al instante. */
 const pendientes = new Map();
 /** Las marcas se guardan de una en una, para que tocar varias seguidas no choque consigo mismo. */
 let cola = Promise.resolve();
 /** Sube con cada marca tocada: un refresco que empezó antes trae datos viejos y se descarta. */
 let marcasTocadas = 0;
 
-const conPendientes = (items) => items.map((l) => (pendientes.has(l.id) ? { ...l, comprado: pendientes.get(l.id) } : l));
+const MARCAS = ['comprado', 'acabado'];
+const conPendientes = (items) => items.map((l) => {
+  const cambios = MARCAS.filter((m) => pendientes.has(`${m}:${l.id}`)).map((m) => [m, pendientes.get(`${m}:${l.id}`)]);
+  return cambios.length ? { ...l, ...Object.fromEntries(cambios) } : l;
+});
 
-function marcar(l) {
-  const comprado = !l.comprado;
-  pendientes.set(l.id, comprado);
+/** Cambia una marca de la línea (`comprado` o `acabado`) al instante y la guarda en cola. */
+function marcar(l, marca = 'comprado') {
+  const valor = !l[marca];
+  const clave = `${marca}:${l.id}`;
+  pendientes.set(clave, valor);
   marcasTocadas++;
   pintarCompra();
   cola = cola.then(async () => {
     try {
-      app.almacen.fijar('lista', await marcarEnLista(app.cliente, l, comprado, app.config.nombre));
+      app.almacen.fijar('lista', await marcarEnLista(app.cliente, l, valor, app.config.nombre, marca));
     } catch (e) {
-      aviso(`No se ha guardado la marca de ${l.nombre}. ${e.message}`);
+      aviso(`No se ha guardado lo de ${l.nombre}. ${e.message}`);
     } finally {
-      if (pendientes.get(l.id) === comprado) pendientes.delete(l.id);
+      if (pendientes.get(clave) === valor) pendientes.delete(clave);
       alCambiar();
     }
   });
 }
 
-function linea(l) {
+/** Pasa una línea a «Siempre hay en casa». Lo añadido a mano y los básicos, además, salen de la lista. */
+async function pasarASiempreHay(boton, l) {
+  const listo = ocupado(boton);
+  try {
+    app.almacen.fijar('ajustes', await anadirASiempreHay(app.cliente, l.nombre, app.config.nombre));
+    if (l.manual || l.basico) app.almacen.fijar('lista', await cola.then(() => quitarDeLista(app.cliente, l, app.config.nombre)));
+    aviso(l.manual || l.basico ? `«${l.nombre}» pasa a «Siempre hay en casa».` : `«${l.nombre}» pasa a «Comprueba que tienes».`);
+  } catch (e) {
+    aviso(`No se ha guardado. ${e.message}`);
+  } finally {
+    listo();
+    alCambiar();
+  }
+}
+
+function linea(l, siempreHay) {
   const cantidad = textoCantidades(l);
+  const para = l.manual ? 'Añadido a mano' : l.recetas.length ? `Para ${l.recetas.join(', ')}` : '';
+  const yaEsSiempreHay = siempreHay.some((n) => sirvePara(n, l.nombre));
   return el(
     'li',
     { class: `linea-compra${l.comprado ? ' comprado' : ''}` },
@@ -68,17 +92,40 @@ function linea(l) {
       'aria-label': `${l.nombre}${cantidad ? `, ${cantidad}` : ''}`, onclick: () => marcar(l),
     }, el('span', { class: 'casilla', 'aria-hidden': 'true' }, l.comprado ? '✓' : ''), el('span', { class: 'nombre' }, l.nombre)),
     el('span', { class: 'cantidad' }, cantidad || (l.manual || l.basico ? '' : 'a ojo')),
-    el('button', {
-      type: 'button', class: 'icono', title: 'Quitar de la lista', 'aria-label': `Quitar ${l.nombre} de la lista`,
-      onclick: (e) => guardar(e.currentTarget, () => quitarDeLista(app.cliente, l, app.config.nombre)),
-    }, '✕'),
-    (l.recetas.length > 0 || l.manual) && el('span', { class: 'para' }, l.manual ? 'Añadido a mano' : `Para ${l.recetas.join(', ')}`),
+    el('span', { class: 'acciones' },
+      !yaEsSiempreHay && el('button', {
+        type: 'button', class: 'icono', title: 'Siempre hay en casa', 'aria-label': `${l.nombre}: siempre hay en casa`,
+        onclick: (e) => pasarASiempreHay(e.currentTarget, l),
+      }, '🏠'),
+      el('button', {
+        type: 'button', class: 'icono', title: 'Quitar de la lista', 'aria-label': `Quitar ${l.nombre} de la lista`,
+        onclick: (e) => guardar(e.currentTarget, () => quitarDeLista(app.cliente, l, app.config.nombre)),
+      }, '✕')),
+    (para || l.acabado) && el('span', { class: 'para' },
+      l.acabado && 'Se ha acabado',
+      l.acabado && para && ' · ',
+      para,
+      l.acabado && el('button', { type: 'button', class: 'enlace', onclick: () => marcar(l, 'acabado') }, 'Sí hay')),
   );
 }
 
+/** Línea de «Comprueba que tienes»: lo que siempre hay y pide el menú. */
+function lineaComprobar(l) {
+  const cantidad = textoCantidades(l);
+  return el('li', { class: 'linea-comprobar' },
+    el('span', { class: 'nombre' }, l.nombre),
+    el('span', { class: 'cantidad' }, cantidad),
+    el('button', { type: 'button', class: 'secundario', onclick: () => marcar(l, 'acabado') }, 'Se ha acabado'),
+    l.recetas.length > 0 && el('span', { class: 'para' }, `Para ${l.recetas.join(', ')}`));
+}
+
+/** «Comprueba que tienes» abierto o cerrado: se mantiene al repintar. */
+let comprobarAbierto = false;
+
 export function pintarCompra() {
   const datos = app.almacen.datos('lista');
-  const items = conPendientes(datos?.items ?? []);
+  const siempreHay = siempreHayDe(app.almacen.datos('ajustes'));
+  const { aComprar: items, comprobar } = separarComprobar(conPendientes(datos?.items ?? []), siempreHay);
   const faltan = items.filter((l) => !l.comprado).length;
   const marcadas = items.length - faltan;
   const cosas = (n) => (n === 1 ? '1 cosa' : `${n} cosas`);
@@ -95,15 +142,22 @@ export function pintarCompra() {
     'section',
     { class: 'seccion-compra', 'aria-label': seccion },
     conTitulos && el('h3', {}, seccion),
-    el('ul', { class: 'lista-compra' }, ...lineas.map(linea)),
+    el('ul', { class: 'lista-compra' }, ...lineas.map((l) => linea(l, siempreHay))),
   )));
-  if (!items.length) {
+  $('#compra-comprobar').replaceChildren(...(comprobar.length ? [el(
+    'details',
+    { class: 'comprobar', open: comprobarAbierto, ontoggle: (e) => { comprobarAbierto = e.currentTarget.open; } },
+    el('summary', {}, `Comprueba que tienes (${comprobar.length})`),
+    el('p', { class: 'ayuda' }, 'Lo pide el menú, pero siempre hay en casa. Si algo se ha acabado, márcalo y pasa a la lista.'),
+    el('ul', { class: 'lista-compra' }, ...comprobar.map(lineaComprobar)),
+  )] : []));
+  if (!items.length && !comprobar.length) {
     $('#compra-rango').replaceChildren(el('span', { class: 'compra-vacia' }, datos?.desde ? 'La lista está vacía.' : 'Aún no hay lista. Genérala a partir del menú.'));
   }
 }
 
 async function compartir() {
-  const texto = textoParaCompartir(conPendientes(app.almacen.items('lista')));
+  const texto = textoParaCompartir(conPendientes(app.almacen.items('lista')), siempreHayDe(app.almacen.datos('ajustes')));
   if (!texto) return;
   if (navigator.share) {
     try {

@@ -8,13 +8,13 @@
   <title>Coquere</title>
   <link rel="icon" href="icono.svg" type="image/svg+xml">
   <!-- versiones: generado por npm run versionar -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Ld2MJ+XS/IKqiCnUUvrsHdjBFDpz3vRWW+E6I9Szqb4='; style-src 'self'; img-src 'self' blob: data:; connect-src https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
-  <link rel="stylesheet" href="css/app.css?v=10f652dffd">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-FHQsVs+SZtKaliOVfmLpj8BJ0InmTm59K4awR2cNZCs='; style-src 'self'; img-src 'self' blob: data:; connect-src https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+  <link rel="stylesheet" href="css/app.css?v=b118a0ec76">
   <script type="importmap">
   { "imports": {
       "./js/almacen.js": "./js/almacen.js?v=2c2105c5d6",
-      "./js/casa.js": "./js/casa.js?v=a4f5049ac8",
-      "./js/compra.js": "./js/compra.js?v=28049e42ae",
+      "./js/casa.js": "./js/casa.js?v=ad839ede1d",
+      "./js/compra.js": "./js/compra.js?v=773665a7fc",
       "./js/config.js": "./js/config.js?v=640e00eb72",
       "./js/dom.js": "./js/dom.js?v=749c587cc2",
       "./js/equilibrio.js": "./js/equilibrio.js?v=6fd866f00c",
@@ -27,22 +27,22 @@
       "./js/generador.js": "./js/generador.js?v=10e9db7e55",
       "./js/github.js": "./js/github.js?v=fd3d2078e2",
       "./js/hoy.js": "./js/hoy.js?v=c1934e2f88",
-      "./js/ingredientes.js": "./js/ingredientes.js?v=b734b56623",
+      "./js/ingredientes.js": "./js/ingredientes.js?v=2c5828d8d7",
       "./js/listado.js": "./js/listado.js?v=f991ec5e74",
-      "./js/main.js": "./js/main.js?v=a222603771",
-      "./js/menus.js": "./js/menus.js?v=2e5295feb6",
+      "./js/main.js": "./js/main.js?v=dcd47b13fe",
+      "./js/menus.js": "./js/menus.js?v=e95a0d4057",
       "./js/receta.js": "./js/receta.js?v=aaf8f429c0",
       "./js/recetas.js": "./js/recetas.js?v=89fc9e0555",
       "./js/secciones.js": "./js/secciones.js?v=97ca0b5f3e",
-      "./js/tengo.js": "./js/tengo.js?v=3c41849c64",
+      "./js/tengo.js": "./js/tengo.js?v=6577d17f3a",
       "./js/texto.js": "./js/texto.js?v=847e5e4645",
-      "./js/vista-casa.js": "./js/vista-casa.js?v=5553166b87",
-      "./js/vista-compra.js": "./js/vista-compra.js?v=5ea61c60f5",
+      "./js/vista-casa.js": "./js/vista-casa.js?v=018ccdd880",
+      "./js/vista-compra.js": "./js/vista-compra.js?v=122e9837df",
       "./js/vista-menu.js": "./js/vista-menu.js?v=f8373f98be",
-      "./js/vista-tengo.js": "./js/vista-tengo.js?v=58714f8048"
+      "./js/vista-tengo.js": "./js/vista-tengo.js?v=d6adb25ff4"
   } }
   </script>
-  <script type="module" src="js/main.js?v=a222603771"></script>
+  <script type="module" src="js/main.js?v=dcd47b13fe"></script>
   <!-- /versiones -->
 </head>
 <body>
@@ -95,6 +95,7 @@
         <button type="submit">Añadir</button>
       </form>
       <div id="compra-lista" class="secciones-compra"></div>
+      <div id="compra-comprobar"></div>
       <div class="pie-compra">
         <button id="compra-compartir" class="secundario" type="button" hidden>📤 Compartir</button>
         <button id="compra-quitar-marcadas" class="secundario" type="button" hidden>Quitar lo marcado</button>
@@ -314,6 +315,17 @@
             <button id="ajustes-basico-anadir" type="button" class="secundario">Añadir</button>
           </div>
           <p id="ajustes-basicos-error" class="error" role="alert"></p>
+        </div>
+        <div class="campo-casa">
+          <span>Siempre hay en casa</span>
+          <p class="ayuda">No salen arriba en la lista de la compra, sino al final, en «Comprueba que tienes». «Tengo» no los da como faltantes.</p>
+          <div id="ajustes-siempre" class="fichas" aria-label="Siempre hay en casa"></div>
+          <div class="anadir-compra">
+            <input id="ajustes-siempre-campo" maxlength="200" placeholder="aceite, sal, pimentón" aria-label="Añadir a «Siempre hay en casa»" autocomplete="off" enterkeyhint="done" autocapitalize="off">
+            <button id="ajustes-siempre-anadir" type="button" class="secundario">Añadir</button>
+          </div>
+          <div id="ajustes-siempre-sugerencias" class="sugerencias"></div>
+          <p id="ajustes-siempre-error" class="error" role="alert"></p>
         </div>
       </fieldset>
       <p id="ajustes-error" class="error" role="alert"></p>
