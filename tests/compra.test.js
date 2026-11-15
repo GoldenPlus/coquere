@@ -86,3 +86,43 @@ test('periodos: desde hoy hasta el domingo, el domingo siguiente o fin de mes', 
   assert.deepEqual(rangoPeriodo('2026-02-03', 'mes'), { desde: '2026-02-03', hasta: '2026-02-28' });
   assert.deepEqual(rangoPeriodo('2026-12-29', '2semanas'), { desde: '2026-12-29', hasta: '2027-01-10' });
 });
+
+test('marcar: guarda comprado, desmarcar lo quita; sin cambios devuelve null', async () => {
+  const { conMarca, sinMarcadas } = await import('../js/compra.js');
+  const d = { version: 1, items: [{ id: 'r:sal', nombre: 'sal', cantidades: [], sinCantidad: true, recetas: [], manual: false }] };
+  const marcada = conMarca(d, 'r:sal', true);
+  assert.equal(marcada.items[0].comprado, true);
+  assert.equal(conMarca(marcada, 'r:sal', true), null);
+  assert.equal(conMarca(d, 'r:nada', true), null);
+  assert.ok(!('comprado' in conMarca(marcada, 'r:sal', false).items[0]));
+  assert.deepEqual(sinMarcadas(marcada).items, []);
+  assert.equal(sinMarcadas(d), null);
+});
+
+test('regenerar las mismas fechas conserva lo marcado; otras fechas lo olvidan', async () => {
+  const { conMarca } = await import('../js/compra.js');
+  const opciones = { recetas, menus: [E('2026-11-09', 'comida', 'l', 4)], desde: '2026-11-09', hasta: '2026-11-09' };
+  let d = conListaGenerada(null, opciones);
+  d = conMarca(d, 'r:ajo', true);
+  d = conManual(d, 'pilas', 'm:1');
+  d = conMarca(d, 'm:1', true);
+  const misma = conListaGenerada(d, opciones);
+  assert.deepEqual(misma.items.filter((l) => l.comprado).map((l) => l.id), ['r:ajo', 'm:1']);
+  const otra = conListaGenerada(d, { ...opciones, hasta: '2026-11-10' });
+  assert.deepEqual(otra.items.filter((l) => l.comprado).map((l) => l.id), ['m:1']);
+});
+
+test('por secciones: en orden del súper, lo marcado al final; compartir solo lo que falta', async () => {
+  const { porSecciones, textoParaCompartir } = await import('../js/compra.js');
+  const L = (nombre, extra = {}) => ({ id: nombre, nombre, cantidades: [], sinCantidad: true, recetas: [], manual: false, ...extra });
+  const items = [L('sal'), L('pollo', { cantidades: [{ cantidad: 500, unidad: 'g' }], sinCantidad: false }), L('ajo', { comprado: true }), L('cebolla'), L('pilas')];
+  assert.deepEqual(porSecciones(items).map((g) => [g.seccion, g.lineas.map((l) => l.nombre)]), [
+    ['Frutas y verduras', ['cebolla', 'ajo']],
+    ['Carne', ['pollo']],
+    ['Despensa', ['sal']],
+    ['Limpieza y hogar', ['pilas']],
+  ]);
+  assert.equal(textoParaCompartir(items), 'Lista de la compra\n\n*Frutas y verduras*\n- cebolla\n\n*Carne*\n- pollo: 500 g\n\n*Despensa*\n- sal\n\n*Limpieza y hogar*\n- pilas');
+  assert.equal(textoParaCompartir([L('sal')]), 'Lista de la compra\n\n- sal');
+  assert.equal(textoParaCompartir([L('sal', { comprado: true })]), '');
+});

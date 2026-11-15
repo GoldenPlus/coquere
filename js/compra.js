@@ -2,7 +2,7 @@
 //
 // lista.json: { version: 1, desde: '2026-11-09', hasta: '2026-11-15', generada: ISO, items: [
 //   { id: 'r:patata', nombre: 'patata', cantidades: [{ cantidad: 1.5, unidad: 'kg' }], sinCantidad: false, recetas: ['Tortilla'], manual: false },
-//   { id: 'm:…', nombre: 'pilas', cantidades: [], sinCantidad: true, recetas: [], manual: true } ] }
+//   { id: 'm:…', nombre: 'pilas', cantidades: [], sinCantidad: true, recetas: [], manual: true, comprado: true } ] }
 
 import { UNIDADES } from './receta.js';
 import { HUECOS, esEspecial, sumarDias, inicioSemana, leerFecha, fechaISO } from './menus.js';
@@ -10,6 +10,7 @@ import { escalarReceta } from './escalado.js';
 import { claveIngrediente, indiceIngredientes } from './ingredientes.js';
 import { textoIngrediente } from './ficha.js';
 import { limpiar } from './texto.js';
+import { SECCIONES, seccionDe } from './secciones.js';
 
 export const FICHERO_LISTA = 'lista.json';
 /** Sin cantidad en la lista: se compran «a ojo». */
@@ -102,10 +103,55 @@ export function textoCantidades(linea) {
 
 // ---------- Cambios (puros)
 
-/** Lista nueva para unas fechas; conserva lo añadido a mano. */
+/**
+ * Lista nueva para unas fechas; conserva lo añadido a mano. Si son las mismas fechas (se regenera
+ * tras cambiar el menú), lo ya marcado como comprado sigue marcado.
+ */
 export function conListaGenerada(datos, { recetas, menus, desde, hasta }, ahora = new Date()) {
-  const manuales = (datos?.items ?? []).filter((l) => l.manual);
-  return { version: 1, desde, hasta, generada: ahora.toISOString(), items: [...lineasDeMenu({ recetas, menus, desde, hasta }), ...manuales] };
+  const antes = datos?.items ?? [];
+  const mismas = datos?.desde === desde && datos?.hasta === hasta;
+  const comprados = new Set(antes.filter((l) => l.comprado).map((l) => l.id));
+  const lineas = lineasDeMenu({ recetas, menus, desde, hasta }).map((l) => (mismas && comprados.has(l.id) ? { ...l, comprado: true } : l));
+  return { version: 1, desde, hasta, generada: ahora.toISOString(), items: [...lineas, ...antes.filter((l) => l.manual)] };
+}
+
+/** Marca o desmarca una línea como comprada (o «ya lo tengo»). null si no cambia nada. */
+export function conMarca(datos, id, comprado) {
+  const linea = datos.items.find((l) => l.id === id);
+  if (!linea || Boolean(linea.comprado) === comprado) return null;
+  const { comprado: _, ...resto } = linea;
+  return { ...datos, items: datos.items.map((l) => (l.id === id ? (comprado ? { ...resto, comprado: true } : resto) : l)) };
+}
+
+/** Quita las líneas marcadas. null si no hay ninguna. */
+export function sinMarcadas(datos) {
+  if (!datos.items.some((l) => l.comprado)) return null;
+  return { ...datos, items: datos.items.filter((l) => !l.comprado) };
+}
+
+// ---------- Mostrar y compartir
+
+/**
+ * Líneas por sección del súper, en el orden de `SECCIONES`; dentro de cada una, lo que falta por
+ * comprar primero y lo marcado al final, cada parte por orden alfabético.
+ */
+export function porSecciones(items) {
+  const grupos = new Map(SECCIONES.map((s) => [s, []]));
+  for (const l of items) grupos.get(seccionDe(l.nombre)).push(l);
+  const orden = (a, b) => Number(Boolean(a.comprado)) - Number(Boolean(b.comprado)) || a.nombre.localeCompare(b.nombre, 'es', { sensitivity: 'base' });
+  return [...grupos].filter(([, lineas]) => lineas.length).map(([seccion, lineas]) => ({ seccion, lineas: lineas.sort(orden) }));
+}
+
+/** Texto para mandar por WhatsApp o similar: solo lo que falta por comprar, por secciones. */
+export function textoParaCompartir(items) {
+  const grupos = porSecciones(items.filter((l) => !l.comprado));
+  if (!grupos.length) return '';
+  const varias = grupos.length > 1;
+  const bloques = grupos.map(({ seccion, lineas }) => [
+    ...(varias ? [`*${seccion}*`] : []),
+    ...lineas.map((l) => `- ${l.nombre}${textoCantidades(l) ? `: ${textoCantidades(l)}` : ''}`),
+  ].join('\n'));
+  return `Lista de la compra\n\n${bloques.join('\n\n')}`;
 }
 
 const nuevoIdManual = () => `m:${globalThis.crypto.randomUUID().slice(0, 8)}`;
@@ -139,5 +185,15 @@ export async function anadirALista(cliente, texto, autor) {
 
 export async function quitarDeLista(cliente, linea, autor) {
   const { datos } = await cliente.actualizar(FICHERO_LISTA, (d) => sinLinea(d, linea.id), `Compra: quita ${linea.nombre} (por ${autor})`);
+  return datos;
+}
+
+export async function marcarEnLista(cliente, linea, comprado, autor) {
+  const { datos } = await cliente.actualizar(FICHERO_LISTA, (d) => conMarca(d, linea.id, comprado), `Compra: ${comprado ? 'marca' : 'desmarca'} ${linea.nombre} (por ${autor})`);
+  return datos;
+}
+
+export async function quitarMarcadas(cliente, autor) {
+  const { datos } = await cliente.actualizar(FICHERO_LISTA, sinMarcadas, `Compra: quita lo marcado (por ${autor})`);
   return datos;
 }

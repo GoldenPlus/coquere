@@ -8,12 +8,12 @@
   <title>Coquere</title>
   <link rel="icon" href="icono.svg" type="image/svg+xml">
   <!-- versiones: generado por npm run versionar -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Jxe7bVy/b1tQcVA7ZWbdD9o7LVX2z2lXta/CBVeOLO8='; style-src 'self'; img-src 'self' blob: data:; connect-src https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
-  <link rel="stylesheet" href="css/app.css?v=9975bbd30a">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-g1wLshpl+3fJX5vyHgz5p4/ye5MZtFvUKFLEAVVIquc='; style-src 'self'; img-src 'self' blob: data:; connect-src https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+  <link rel="stylesheet" href="css/app.css?v=9740520f9d">
   <script type="importmap">
   { "imports": {
       "./js/almacen.js": "./js/almacen.js?v=2c2105c5d6",
-      "./js/compra.js": "./js/compra.js?v=a33d0a599b",
+      "./js/compra.js": "./js/compra.js?v=d77ca3181a",
       "./js/config.js": "./js/config.js?v=640e00eb72",
       "./js/dom.js": "./js/dom.js?v=749c587cc2",
       "./js/equilibrio.js": "./js/equilibrio.js?v=6fd866f00c",
@@ -28,18 +28,19 @@
       "./js/hoy.js": "./js/hoy.js?v=c1934e2f88",
       "./js/ingredientes.js": "./js/ingredientes.js?v=b734b56623",
       "./js/listado.js": "./js/listado.js?v=f991ec5e74",
-      "./js/main.js": "./js/main.js?v=648f886da3",
+      "./js/main.js": "./js/main.js?v=e020d65acf",
       "./js/menus.js": "./js/menus.js?v=f506286cb2",
       "./js/receta.js": "./js/receta.js?v=aaf8f429c0",
       "./js/recetas.js": "./js/recetas.js?v=89fc9e0555",
+      "./js/secciones.js": "./js/secciones.js?v=97ca0b5f3e",
       "./js/tengo.js": "./js/tengo.js?v=3c41849c64",
       "./js/texto.js": "./js/texto.js?v=847e5e4645",
-      "./js/vista-compra.js": "./js/vista-compra.js?v=d0e851c03f",
+      "./js/vista-compra.js": "./js/vista-compra.js?v=3c76c8f169",
       "./js/vista-menu.js": "./js/vista-menu.js?v=f8373f98be",
       "./js/vista-tengo.js": "./js/vista-tengo.js?v=58714f8048"
   } }
   </script>
-  <script type="module" src="js/main.js?v=648f886da3"></script>
+  <script type="module" src="js/main.js?v=e020d65acf"></script>
   <!-- /versiones -->
 </head>
 <body>
@@ -91,7 +92,11 @@
         <input name="texto" maxlength="80" placeholder="Añadir algo: pilas, papel de cocina…" aria-label="Añadir a la lista" autocomplete="off" enterkeyhint="done">
         <button type="submit">Añadir</button>
       </form>
-      <ul id="compra-lista" class="lista-compra"></ul>
+      <div id="compra-lista" class="secciones-compra"></div>
+      <div class="pie-compra">
+        <button id="compra-compartir" class="secundario" type="button" hidden>📤 Compartir</button>
+        <button id="compra-quitar-marcadas" class="secundario" type="button" hidden>Quitar lo marcado</button>
+      </div>
     </section>
     <section id="vista-tengo" hidden>
       <form id="tengo-anadir" class="anadir-compra">

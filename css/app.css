@@ -360,11 +360,20 @@ button.enlace { background: none; border: 0; padding: 0 0 0 0.6rem; color: var(-
 .barra-compra .secundario { padding: 0.3em 0.9em; font-size: 0.9rem; white-space: nowrap; }
 .anadir-compra { display: flex; gap: 0.4rem; margin: 0 0 0.6rem; }
 .anadir-compra input { flex: 1; min-width: 0; }
+.seccion-compra + .seccion-compra { margin-top: 0.8rem; }
+.seccion-compra h3 { margin: 0 0 0.3rem; font-size: 0.9rem; color: var(--suave); font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
 .lista-compra { list-style: none; margin: 0; padding: 0; background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio); }
 .lista-compra:empty { display: none; }
-.linea-compra { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 0 0.5rem; padding: 0.45rem 0.4rem 0.45rem 0.8rem; }
+.linea-compra { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 0 0.5rem; padding: 0.3rem 0.4rem 0.3rem 0.3rem; }
 .linea-compra + .linea-compra { border-top: 1px solid var(--borde); }
+.linea-compra .marca { display: flex; align-items: center; gap: 0.6rem; min-height: 2.6rem; padding: 0.2rem 0.4rem; background: none; border: 0; color: var(--texto); text-align: left; font: inherit; cursor: pointer; min-width: 0; }
+.linea-compra .casilla { flex: none; display: grid; place-items: center; width: 1.35rem; height: 1.35rem; border: 2px solid var(--borde); border-radius: 6px; font-size: 0.9rem; font-weight: 700; }
 .linea-compra .nombre { font-weight: 600; overflow-wrap: anywhere; }
+.linea-compra.comprado .casilla { background: var(--acento); border-color: var(--acento); color: var(--acento-texto); }
+.linea-compra.comprado .nombre, .linea-compra.comprado .cantidad { text-decoration: line-through; color: var(--suave); font-weight: 400; }
+.linea-compra.comprado .para { display: none; }
+.linea-compra .para { padding-left: 2.35rem; }
+.pie-compra { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.7rem 0; }
 .linea-compra .cantidad { color: var(--texto); white-space: nowrap; text-align: right; }
 .linea-compra .para { grid-column: 1 / -1; color: var(--suave); font-size: 0.85rem; }
 .linea-compra .icono { font-size: 1.05rem; padding: 0.2em 0.45em; }

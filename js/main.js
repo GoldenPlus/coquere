@@ -15,7 +15,7 @@ import { pintarListado } from './listado.js';
 import { construirFicha, pantallaEncendida, puedeMantenerPantalla } from './ficha.js';
 import { entradasDe, inicioSemana, racionesFamilia, guardarAjustesFamilia, usosDeReceta, quitarRecetaDeMenus, leerFecha, esFechaISO } from './menus.js';
 import { prepararMenu, pintarMenu, hoyISO } from './vista-menu.js';
-import { prepararCompra, pintarCompra } from './vista-compra.js';
+import { prepararCompra, pintarCompra, refrescarCompra } from './vista-compra.js';
 import { menuDelDia, construirHoy, cocinarDoble, textoCocinarDoble } from './hoy.js';
 import { prepararTengo, pintarTengo } from './vista-tengo.js';
 import { GRUPOS, LIMITE_MAX, limitesProteinas } from './equilibrio.js';
@@ -152,6 +152,7 @@ function cambioDeVista() {
   if (tipo !== 'receta') fichaPintada = null;
   $('#ficha-volver').textContent = { menu: '← Menú', tengo: '← Tengo' }[history.state?.desde] ?? '← Recetas';
   if (tipo !== vistaAnterior) window.scrollTo(0, tipo === 'receta' ? 0 : scrollPorVista[tipo]);
+  if (tipo === 'compra' && vistaAnterior !== 'compra') refrescarCompra();
   vistaAnterior = tipo;
 }
 

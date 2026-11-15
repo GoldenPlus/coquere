@@ -124,7 +124,7 @@ La lista de la compra actual, compartida por la familia. Se genera desde el men�
   "generada": "2026-11-09T18:00:00.000Z",
   "items": [
     { "id": "r:patata", "nombre": "patata", "cantidades": [{ "cantidad": 1.63, "unidad": "kg" }], "sinCantidad": false, "recetas": ["Tortilla de patatas", "Lentejas"], "manual": false },
-    { "id": "m:3f9a1c2b", "nombre": "pilas", "cantidades": [], "sinCantidad": true, "recetas": [], "manual": true }
+    { "id": "m:3f9a1c2b", "nombre": "pilas", "cantidades": [], "sinCantidad": true, "recetas": [], "manual": true, "comprado": true }
   ]
 }
 ```
@@ -138,6 +138,9 @@ La lista de la compra actual, compartida por la familia. Se genera desde el men�
 | `sinCantidad` | sí/no | Solo «al gusto», pizca o chorro: se compra a ojo. |
 | `recetas` | lista de títulos | Para qué recetas es. |
 | `manual` | sí/no | Añadido a mano. |
+| `comprado` | sí/no | Marcado en el súper (o ya lo hay). Falta si no está marcado. Al regenerar las mismas fechas se conserva. |
+
+La app agrupa las líneas por sección del súper a partir del nombre (`js/secciones.js`); la sección no se guarda.
 
 ## ajustes.json
 

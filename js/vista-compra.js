@@ -1,6 +1,10 @@
-// Vista de la lista de la compra: generarla a partir del menú, añadir cosas a mano y quitar líneas.
+// Vista de la lista de la compra: generarla a partir del menú, añadir cosas a mano, quitar líneas,
+// marcar lo que se va comprando (lo ve toda la familia) y compartirla como texto.
 
-import { generarLista, anadirALista, quitarDeLista, textoCantidades, entradasEntre, rangoPeriodo } from './compra.js';
+import {
+  generarLista, anadirALista, quitarDeLista, marcarEnLista, quitarMarcadas, textoCantidades, entradasEntre, rangoPeriodo,
+  porSecciones, textoParaCompartir, FICHERO_LISTA,
+} from './compra.js';
 import { leerFecha } from './menus.js';
 import { hoyISO } from './vista-menu.js';
 import { $, el, aviso, ocupado } from './dom.js';
@@ -25,12 +29,43 @@ async function guardar(boton, accion, textoOk) {
   }
 }
 
+// ---------- Marcar
+
+/** Marcas tocadas que aún no se han guardado (id → comprado): se ven al instante. */
+const pendientes = new Map();
+/** Las marcas se guardan de una en una, para que tocar varias seguidas no choque consigo mismo. */
+let cola = Promise.resolve();
+/** Sube con cada marca tocada: un refresco que empezó antes trae datos viejos y se descarta. */
+let marcasTocadas = 0;
+
+const conPendientes = (items) => items.map((l) => (pendientes.has(l.id) ? { ...l, comprado: pendientes.get(l.id) } : l));
+
+function marcar(l) {
+  const comprado = !l.comprado;
+  pendientes.set(l.id, comprado);
+  marcasTocadas++;
+  pintarCompra();
+  cola = cola.then(async () => {
+    try {
+      app.almacen.fijar('lista', await marcarEnLista(app.cliente, l, comprado, app.config.nombre));
+    } catch (e) {
+      aviso(`No se ha guardado la marca de ${l.nombre}. ${e.message}`);
+    } finally {
+      if (pendientes.get(l.id) === comprado) pendientes.delete(l.id);
+      alCambiar();
+    }
+  });
+}
+
 function linea(l) {
   const cantidad = textoCantidades(l);
   return el(
     'li',
-    { class: 'linea-compra' },
-    el('span', { class: 'nombre' }, l.nombre),
+    { class: `linea-compra${l.comprado ? ' comprado' : ''}` },
+    el('button', {
+      type: 'button', class: 'marca', role: 'checkbox', 'aria-checked': String(Boolean(l.comprado)),
+      'aria-label': `${l.nombre}${cantidad ? `, ${cantidad}` : ''}`, onclick: () => marcar(l),
+    }, el('span', { class: 'casilla', 'aria-hidden': 'true' }, l.comprado ? '✓' : ''), el('span', { class: 'nombre' }, l.nombre)),
     el('span', { class: 'cantidad' }, cantidad || (l.manual ? '' : 'a ojo')),
     el('button', {
       type: 'button', class: 'icono', title: 'Quitar de la lista', 'aria-label': `Quitar ${l.nombre} de la lista`,
@@ -42,14 +77,64 @@ function linea(l) {
 
 export function pintarCompra() {
   const datos = app.almacen.datos('lista');
-  const items = datos?.items ?? [];
-  $('#compra-rango').textContent = datos?.desde
-    ? `Menú del ${fechaCorta(datos.desde)} al ${fechaCorta(datos.hasta)} · ${items.length === 1 ? '1 cosa' : `${items.length} cosas`}`
-    : '';
-  $('#compra-lista').replaceChildren(...items.map(linea));
+  const items = conPendientes(datos?.items ?? []);
+  const faltan = items.filter((l) => !l.comprado).length;
+  const marcadas = items.length - faltan;
+  const cosas = (n) => (n === 1 ? '1 cosa' : `${n} cosas`);
+  $('#compra-rango').textContent = [
+    datos?.desde && `Menú del ${fechaCorta(datos.desde)} al ${fechaCorta(datos.hasta)}`,
+    items.length && (marcadas ? `quedan ${faltan} de ${items.length}` : cosas(items.length)),
+  ].filter(Boolean).join(' · ');
+  $('#compra-compartir').hidden = !faltan;
+  $('#compra-quitar-marcadas').hidden = !marcadas;
+  $('#compra-quitar-marcadas').textContent = `Quitar lo marcado (${marcadas})`;
+  const grupos = porSecciones(items);
+  const conTitulos = grupos.length > 1;
+  $('#compra-lista').replaceChildren(...grupos.map(({ seccion, lineas }) => el(
+    'section',
+    { class: 'seccion-compra', 'aria-label': seccion },
+    conTitulos && el('h3', {}, seccion),
+    el('ul', { class: 'lista-compra' }, ...lineas.map(linea)),
+  )));
   if (!items.length) {
-    $('#compra-lista').replaceChildren();
     $('#compra-rango').replaceChildren(el('span', { class: 'compra-vacia' }, datos?.desde ? 'La lista está vacía.' : 'Aún no hay lista. Genérala a partir del menú.'));
+  }
+}
+
+async function compartir() {
+  const texto = textoParaCompartir(conPendientes(app.almacen.items('lista')));
+  if (!texto) return;
+  if (navigator.share) {
+    try {
+      await navigator.share({ text: texto });
+      return;
+    } catch (e) {
+      if (e.name === 'AbortError') return; // Cerró el menú de compartir.
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(texto);
+    aviso('Lista copiada: pégala en WhatsApp o donde quieras.');
+  } catch {
+    aviso('No se ha podido compartir ni copiar la lista.');
+  }
+}
+
+// ---------- Ver lo que marcan los demás
+
+const REFRESCO_MS = 20_000;
+
+/** Mientras la lista está a la vista, la relee cada poco para ver lo que marca quien está en el súper. */
+export async function refrescarCompra() {
+  if ($('#vista-compra').hidden || document.visibilityState !== 'visible' || !navigator.onLine || pendientes.size || !app.cliente) return;
+  const antes = marcasTocadas;
+  try {
+    const { datos } = await app.cliente.leer(FICHERO_LISTA);
+    if (pendientes.size || antes !== marcasTocadas || JSON.stringify(datos) === JSON.stringify(app.almacen.datos('lista'))) return;
+    app.almacen.fijar('lista', datos);
+    if (!$('#vista-compra').hidden) alCambiar();
+  } catch {
+    // Sin conexión o GitHub no responde: se reintenta en el siguiente turno.
   }
 }
 
@@ -106,4 +191,8 @@ export function prepararCompra(estadoApp, onCambio) {
   $('#form-compra').addEventListener('change', contarRecetas);
   $('#compra-cancelar').addEventListener('click', () => $('#dlg-compra').close());
   $('#compra-anadir').addEventListener('submit', anadir);
+  $('#compra-compartir').addEventListener('click', compartir);
+  $('#compra-quitar-marcadas').addEventListener('click', (e) => guardar(e.currentTarget, () => cola.then(() => quitarMarcadas(app.cliente, app.config.nombre))));
+  setInterval(refrescarCompra, REFRESCO_MS);
+  document.addEventListener('visibilitychange', refrescarCompra);
 }

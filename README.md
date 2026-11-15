@@ -22,7 +22,8 @@ npm run versionar  # tras cambiar CSS o JS: actualiza marcas de versión y CSP e
 | `js/equilibrio.js` | Marcador de equilibrio semanal de proteínas |
 | `js/tengo.js`, `js/vista-tengo.js` | Pestaña «Tengo»: recetas por los ingredientes que tienes |
 | `js/hoy.js` | Tarjeta «Hoy» encima del listado (comida y cena del día) |
-| `js/compra.js`, `js/vista-compra.js` | Lista de la compra (`lista.json`) a partir del menú |
+| `js/compra.js`, `js/vista-compra.js` | Lista de la compra (`lista.json`) a partir del menú: marcar, compartir |
+| `js/secciones.js` | Secciones del súper para agrupar la lista (diccionario de palabras) |
 | `js/ingredientes.js` | Mismo ingrediente escrito de otra forma (`claveIngrediente`) y sugerencias de nombres |
 | `js/fotos.js` | Fotos: reducir en el dispositivo, subir a `fotos/` del repo privado, ver con caché |
 | `js/escalado.js` | Escalar cantidades a otras raciones con redondeos de cocina |
