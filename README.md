@@ -36,6 +36,9 @@ npm run versionar  # tras cambiar CSS o JS: actualiza marcas de versión y CSP e
 | `js/config.js` | Ajustes del dispositivo (nombre, repo, token) |
 | `js/estado.js`, `js/dom.js`, `js/texto.js` | Estado compartido y ayudantes |
 | `scripts/versionar.js` | Marcas de versión contra la caché y CSP |
+| `scripts/vista_previa.py` | La app con una copia local de los datos (`datos_local/`), sin conectar con GitHub |
+| `scripts/revision_recetas.py`, `scripts/importar-recetas.js` | Recetas sacadas de fotos: página para revisarlas y paso a una carpeta de datos |
+| `fonts/` | Tipografías Gabarito y Figtree (licencia OFL) |
 
 ## Seguridad
 

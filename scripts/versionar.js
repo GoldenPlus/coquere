@@ -19,6 +19,7 @@ export function politica(hashMapa) {
     "default-src 'none'",
     `script-src 'self' '${hashMapa}'`,
     "style-src 'self'",
+    "font-src 'self'",
     "img-src 'self' blob: data:",
     "connect-src https://api.github.com",
     "manifest-src 'self'",

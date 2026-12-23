@@ -5,6 +5,9 @@ import { PROTEINAS } from './receta.js';
 import { NOMBRES_DIFICULTAD, formatearTiempo } from './listado.js';
 import { el } from './dom.js';
 
+/** Nombre de una proteína con su punto de color. */
+export const etiquetaProteina = (p) => [el('span', { class: `punto p-${p.replace(' ', '-')}`, 'aria-hidden': 'true' }), PROTEINAS[p]?.nombre ?? p];
+
 export const filtrosVacios = () => ({ texto: '', categoria: null, proteina: null, etiquetas: [], puntuacionMin: null, dificultadMax: null, tiempoMax: null });
 
 export const TIEMPOS = [15, 30, 45, 60, 90];
@@ -73,7 +76,7 @@ export function construirPanel(recetas, f, cambiar) {
   const conEtiqueta = (e) => f.etiquetas.some((x) => clave(x) === clave(e));
   return [
     grupo('Categoría', categorias.map((c) => ficha(c, f.categoria !== null && clave(f.categoria) === clave(c), unica(f, 'categoria', c, cambiar)))),
-    grupo('Proteína', proteinas.map((p) => ficha(`${PROTEINAS[p].icono} ${PROTEINAS[p].nombre}`, f.proteina === p, unica(f, 'proteina', p, cambiar)))),
+    grupo('Proteína', proteinas.map((p) => ficha(etiquetaProteina(p), f.proteina === p, unica(f, 'proteina', p, cambiar)))),
     grupo('Etiquetas', etiquetas.map((e) => ficha(e, conEtiqueta(e), () =>
       cambiar({ ...f, etiquetas: conEtiqueta(e) ? f.etiquetas.filter((x) => clave(x) !== clave(e)) : [...f.etiquetas, e] }),
     ))),

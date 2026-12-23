@@ -3,7 +3,7 @@
 
 import { conBasico, textoBasico, conSiempreHay } from './casa.js';
 import { indiceIngredientes, sugerirIngredientes } from './ingredientes.js';
-import { $, el } from './dom.js';
+import { $, el, icono } from './dom.js';
 
 /**
  * Fichas que se quitan con un toque y un campo para añadir. `anadir(lista, texto)` devuelve la lista
@@ -28,7 +28,7 @@ function editorFichas({ fichas, campo, boton, error, anadir, texto, sugerencias 
   const pintar = () => fichas.replaceChildren(...lista.map((x, i) => el('button', {
     type: 'button', class: 'ficha-filtro activa', title: 'Quitar', 'aria-label': `Quitar ${texto(x)}`,
     onclick: () => { lista = lista.filter((_, j) => j !== i); pintar(); },
-  }, `${texto(x)} ✕`)));
+  }, texto(x), icono('cerrar'))));
   /** Añade lo escrito (varias cosas separadas por comas). Devuelve false si algo no vale. */
   const tomar = () => {
     error.textContent = '';

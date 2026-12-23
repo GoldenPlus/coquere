@@ -1,8 +1,9 @@
 // Ficha de una receta: pensada para leerla en el móvil mientras se cocina.
 
-import { UNIDADES, PROTEINAS } from './receta.js';
-import { NOMBRES_DIFICULTAD, formatearTiempo, estrellas } from './listado.js';
-import { el, fechaLegible } from './dom.js';
+import { UNIDADES } from './receta.js';
+import { NOMBRES_DIFICULTAD, formatearTiempo, estrellas, imagenReceta } from './listado.js';
+import { etiquetaProteina } from './filtros.js';
+import { el, icono, fechaLegible } from './dom.js';
 import { escalarReceta } from './escalado.js';
 
 const FRACCIONES = { 0.25: '¼', 0.5: '½', 0.75: '¾', [1 / 3]: '⅓', [2 / 3]: '⅔', 0.125: '⅛' };
@@ -92,22 +93,17 @@ function seccionNotas(r, onNota) {
  * `verFoto(img, ruta)` carga la foto del repo privado.
  */
 export function construirFicha(r, { onPuntuar, onNota, verFoto, raciones: inicial = null, avisoMenu = null } = {}) {
-  let foto = null;
-  if (r.foto && verFoto) {
-    foto = el('img', { class: 'ficha-foto', alt: `Foto: ${r.titulo}` });
-    verFoto(foto, r.foto);
-  }
   const ingredientes = el('div', {});
   const aviso = el('p', { class: 'aviso-raciones', hidden: true });
   const empieza = Math.min(50, Math.max(1, inicial ?? r.raciones));
   const raciones = selectorRaciones(r, (n) => pintarIngredientes(ingredientes, aviso, r, n), empieza);
   pintarIngredientes(ingredientes, aviso, r, empieza);
   const datos = [
-    ['Tiempo', formatearTiempo(r.tiempo)],
-    ['Dificultad', NOMBRES_DIFICULTAD[r.dificultad] ?? ''],
+    ['Tiempo', formatearTiempo(r.tiempo), 'reloj'],
+    ['Dificultad', NOMBRES_DIFICULTAD[r.dificultad] ?? '', 'gorro'],
   ].filter(([, v]) => v);
   const chips = [
-    ...(r.proteinas ?? []).map((p) => ['proteina', `${PROTEINAS[p]?.icono ?? ''} ${PROTEINAS[p]?.nombre ?? p}`.trim()]),
+    ...(r.proteinas ?? []).map((p) => ['proteina', etiquetaProteina(p)]),
     ...r.categorias.map((c) => ['categoria', c]),
     ...r.etiquetas.map((e) => ['etiqueta', e]),
   ];
@@ -115,14 +111,18 @@ export function construirFicha(r, { onPuntuar, onNota, verFoto, raciones: inicia
   return el(
     'article',
     { class: 'ficha' },
-    foto,
+    el('header', { class: 'ficha-cabecera' },
+    imagenReceta(r, verFoto, { clase: 'ficha-foto' }),
+    el('div', { class: 'ficha-resumen' },
     el('h2', {}, r.titulo),
     onPuntuar
       ? puntuador(r, onPuntuar)
       : r.puntuacion && el('p', { class: 'estrellas grande', 'aria-label': `Puntuación: ${r.puntuacion} de 5` }, estrellas(r.puntuacion)),
     chips.length > 0 && el('ul', { class: 'chips' }, chips.map(([tipo, t]) => el('li', { class: tipo }, t))),
-    el('dl', { class: 'ficha-datos' }, raciones, datos.map(([k, v]) => el('div', {}, el('dt', {}, k), el('dd', {}, v)))),
-    seccion('Ingredientes', avisoMenu && el('p', { class: 'cocinar-doble destacado' }, avisoMenu), aviso, ingredientes),
+    el('dl', { class: 'ficha-datos' }, raciones, datos.map(([k, v, i]) => el('div', {}, el('dt', {}, icono(i), k), el('dd', {}, v)))),
+    )),
+    el('div', { class: 'ficha-cuerpo' },
+    seccion('Ingredientes', avisoMenu && el('p', { class: 'cocinar-doble destacado' }, icono('d-olla'), avisoMenu), aviso, ingredientes),
     seccion(
       'Pasos',
       r.pasos.length
@@ -133,7 +133,7 @@ export function construirFicha(r, { onPuntuar, onNota, verFoto, raciones: inicia
             )),
           ]
         : el('p', { class: 'ayuda' }, 'Sin pasos.'),
-    ),
+    )),
     seccionNotas(r, onNota),
   );
 }
@@ -142,8 +142,8 @@ export function construirFicha(r, { onPuntuar, onNota, verFoto, raciones: inicia
 function selectorRaciones(r, alCambiar, inicial = r.raciones) {
   let n = inicial;
   const valor = el('dd', {}, String(n));
-  const menos = el('button', { type: 'button', class: 'icono', 'aria-label': 'Menos raciones' }, '−');
-  const mas = el('button', { type: 'button', class: 'icono', 'aria-label': 'Más raciones' }, '+');
+  const menos = el('button', { type: 'button', class: 'icono', 'aria-label': 'Menos raciones' }, icono('menos'));
+  const mas = el('button', { type: 'button', class: 'icono', 'aria-label': 'Más raciones' }, icono('mas'));
   const poner = (nuevo) => {
     n = Math.min(50, Math.max(1, nuevo));
     valor.textContent = String(n);
@@ -154,7 +154,7 @@ function selectorRaciones(r, alCambiar, inicial = r.raciones) {
   };
   menos.addEventListener('click', () => poner(n - 1));
   mas.addEventListener('click', () => poner(n + 1));
-  const caja = el('div', { class: 'datos-raciones' }, el('dt', {}, 'Raciones'), el('div', { class: 'paso-raciones' }, menos, valor, mas));
+  const caja = el('div', { class: 'datos-raciones' }, el('dt', {}, icono('gente'), 'Raciones'), el('div', { class: 'paso-raciones' }, menos, valor, mas));
   caja.volver = () => poner(r.raciones);
   menos.disabled = n <= 1;
   mas.disabled = n >= 50;
@@ -171,9 +171,7 @@ function pintarIngredientes(contenedor, aviso, r, raciones) {
       return el(
         'li',
         {},
-        t.cantidad && el('strong', {}, `${t.cantidad} `),
-        t.nombre,
-        t.detalle && el('span', { class: 'detalle' }, `, ${t.detalle}`),
+        el('span', {}, t.cantidad && el('strong', {}, `${t.cantidad} `), t.nombre, t.detalle && el('span', { class: 'detalle' }, `, ${t.detalle}`)),
         i.redondeada && el('span', { class: 'redondeo', title: 'Redondeado: no se puede usar una parte' }, ` (redondeado; exactamente ${formatearCantidad(Math.round(i.exacta * 100) / 100)})`),
       );
     })),

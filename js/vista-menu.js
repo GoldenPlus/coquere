@@ -4,8 +4,10 @@ import { HUECOS, RACIONES_MAX, fechaISO, sumarDias, inicioSemana, diasDeSemana, 
 import { filtrarRecetas, filtrosVacios } from './filtros.js';
 import { elegirReceta, rellenarYGuardar, estacionesEn, estacionesDe, NOMBRE_ESTACION } from './generador.js';
 import { compararTitulos } from './texto.js';
-import { $, el, aviso, ocupado } from './dom.js';
-import { enlaceReceta } from './hoy.js';
+import { $, el, icono, aviso, ocupado } from './dom.js';
+import { enlaceReceta, ICONO_ESPECIAL } from './hoy.js';
+import { imagenReceta } from './listado.js';
+import { mostrarFoto } from './fotos.js';
 import { equilibrioSemana, textoMarcador } from './equilibrio.js';
 
 let app = null;
@@ -21,7 +23,9 @@ const racionesPendientes = new Map();
 const temporizadores = new Map();
 
 const NOMBRE_HUECO = { comida: 'Comida', cena: 'Cena' };
-const ICONO_ESPECIAL = { fuera: '🍴', libre: '🎲' };
+/** Plato con los botones desplegados («fecha|hueco|receta»); los demás se ven en una línea. */
+let platoAbierto = null;
+const verFoto = (img, ruta) => mostrarFoto(img, app.cliente, ruta);
 
 export const hoyISO = () => fechaISO(new Date());
 
@@ -86,32 +90,41 @@ function plato(entrada, recetas, posicion, total) {
   const quitar = el('button', {
     type: 'button', class: 'icono quitar', title: 'Quitar del menú', 'aria-label': `Quitar ${titulo} de la ${NOMBRE_HUECO[h].toLowerCase()} del ${nombreDia(fecha)}`,
     onclick: (e) => guardar(e.currentTarget, () => quitarDeMenu(app.cliente, objetivo, app.config.nombre)),
-  }, '✕');
+  }, icono('cerrar'));
   const mover = (delta, simbolo, texto) =>
     total > 1 && el('button', {
       type: 'button', class: 'icono', title: texto, 'aria-label': `${texto}: ${titulo}`, disabled: posicion + delta < 0 || posicion + delta >= total,
       onclick: (e) => guardar(e.currentTarget, () => moverEnMenu(app.cliente, objetivo, delta, app.config.nombre)),
-    }, simbolo);
+    }, icono(simbolo));
   if (!receta) {
     return el('div', { class: 'plato' }, el('span', { class: 'hueco-receta borrada' }, titulo), el('div', { class: 'hueco-acciones' }, el('span', { class: 'hueco-espacio' }), quitar));
   }
+  const clave = claveEntrada(entrada);
+  const abierto = platoAbierto === clave;
   return el(
     'div',
-    { class: 'plato' },
-    el('a', { class: 'hueco-receta', href: enlaceReceta(receta.id, fecha, h) }, receta.titulo,
-      entrada.origen === 'auto' && el('span', { class: 'marca-auto', title: 'Puesta por la app', 'aria-label': '(puesta por la app)' }, '✨')),
-    el(
+    { class: `plato con-foto${abierto ? ' abierto' : ''}` },
+    imagenReceta(receta, verFoto, { perezosa: true }),
+    el('div', { class: 'plato-texto' },
+      el('a', { class: 'hueco-receta', href: enlaceReceta(receta.id, fecha, h) }, receta.titulo),
+      el('span', { class: 'plato-datos' }, raciones === 1 ? '1 ración' : `${raciones} raciones`,
+        entrada.origen === 'auto' && el('span', { class: 'marca-auto', title: 'Puesta por la app', role: 'img', 'aria-label': 'Puesta por la app' }, icono('chispa')))),
+    el('button', {
+      type: 'button', class: 'icono', title: 'Raciones y cambios', 'aria-label': `Raciones y cambios: ${titulo}`, 'aria-expanded': String(abierto),
+      onclick: () => { platoAbierto = abierto ? null : clave; pintarMenu(lunesActual); },
+    }, icono('puntos')),
+    abierto && el(
       'div',
       { class: 'hueco-acciones' },
       el('div', { class: 'raciones', role: 'group', 'aria-label': 'Raciones' },
-        el('button', { type: 'button', class: 'icono', 'aria-label': 'Una ración menos', disabled: raciones <= 1, onclick: () => tocarRaciones(entrada, -1) }, '−'),
+        el('button', { type: 'button', class: 'icono', 'aria-label': 'Una ración menos', disabled: raciones <= 1, onclick: () => tocarRaciones(entrada, -1) }, icono('menos')),
         el('span', {}, raciones === 1 ? '1 ración' : `${raciones} raciones`),
-        el('button', { type: 'button', class: 'icono', 'aria-label': 'Una ración más', disabled: raciones >= RACIONES_MAX, onclick: () => tocarRaciones(entrada, +1) }, '+'),
+        el('button', { type: 'button', class: 'icono', 'aria-label': 'Una ración más', disabled: raciones >= RACIONES_MAX, onclick: () => tocarRaciones(entrada, +1) }, icono('mas')),
       ),
       el('span', { class: 'hueco-espacio' }),
-      mover(-1, '↑', 'Subir'),
-      mover(+1, '↓', 'Bajar'),
-      el('button', { type: 'button', class: 'icono', title: 'Cambiar por otra receta', 'aria-label': `Cambiar ${receta.titulo} por otra receta`, onclick: () => abrirElegir(fecha, h, receta.id) }, '⇄'),
+      mover(-1, 'arriba', 'Subir'),
+      mover(+1, 'abajo', 'Bajar'),
+      el('button', { type: 'button', class: 'icono', title: 'Cambiar por otra receta', 'aria-label': `Cambiar ${receta.titulo} por otra receta`, onclick: () => abrirElegir(fecha, h, receta.id) }, icono('cambiar')),
       quitar,
     ),
   );
@@ -126,15 +139,15 @@ function huecoEspecial(fecha, h, especial, etiqueta) {
     etiqueta,
     el('div', { class: 'platos' }, el('div', { class: 'plato plato-especial' },
       el('div', { class: 'especial-texto' },
-        el('span', { class: 'hueco-especial' }, `${ICONO_ESPECIAL[especial.especial] ?? ''} ${nombre}`.trim()),
+        el('span', { class: 'hueco-especial' }, icono(ICONO_ESPECIAL[especial.especial] ?? 'cubiertos'), nombre),
         especial.nota && el('span', { class: 'hueco-nota' }, especial.nota),
       ),
       el('div', { class: 'hueco-acciones' },
-        el('button', { type: 'button', class: 'icono', title: 'Cambiar o añadir nota', 'aria-label': `Cambiar «${nombre}» o su nota`, onclick: () => abrirElegir(fecha, h, null, 'especial') }, '✎'),
+        el('button', { type: 'button', class: 'icono', title: 'Cambiar o añadir nota', 'aria-label': `Cambiar «${nombre}» o su nota`, onclick: () => abrirElegir(fecha, h, null, 'especial') }, icono('editar')),
         el('button', {
           type: 'button', class: 'icono quitar', title: 'Vaciar este hueco', 'aria-label': `Vaciar ${NOMBRE_HUECO[h].toLowerCase()} del ${nombreDia(fecha)}`,
           onclick: (e) => guardar(e.currentTarget, () => quitarEspecial(app.cliente, { fecha, hueco: h }, app.config.nombre)),
-        }, '✕'),
+        }, icono('cerrar')),
       ),
     )),
   );
@@ -146,12 +159,14 @@ function hueco(fecha, h, recetas) {
   const especial = todas.find(esEspecial);
   if (especial) return huecoEspecial(fecha, h, especial, etiqueta);
   const entradas = todas;
-  const anadir = el('button', { type: 'button', class: 'secundario elegir', onclick: () => abrirElegir(fecha, h) }, entradas.length ? '＋ Añadir plato' : '＋ Elegir receta');
   return el(
     'div',
     { class: `hueco${entradas.length ? '' : ' libre'}` },
     etiqueta,
-    el('div', { class: 'platos' }, entradas.map((e, i) => plato(e, recetas, i, entradas.length)), anadir),
+    entradas.length > 0 && el('button', { type: 'button', class: 'icono anadir-plato', title: 'Añadir otro plato', 'aria-label': `Añadir plato a la ${NOMBRE_HUECO[h].toLowerCase()} del ${nombreDia(fecha)}`, onclick: () => abrirElegir(fecha, h) }, icono('mas')),
+    el('div', { class: 'platos' }, entradas.length
+      ? entradas.map((e, i) => plato(e, recetas, i, entradas.length))
+      : el('button', { type: 'button', class: 'elegir', onclick: () => abrirElegir(fecha, h) }, icono('mas'), 'Elegir receta')),
   );
 }
 
@@ -211,10 +226,10 @@ function abrirElegir(fecha, h, sustituye = null, modo = null) {
   eligiendo = { fecha, hueco: h, sustituye, modo };
   const accion = sustituye ? 'cambiar receta' : modo === 'receta' ? 'añadir plato' : '';
   $('#elegir-titulo').textContent = `${NOMBRE_HUECO[h]} · ${nombreDia(fecha)}${accion ? ` · ${accion}` : ''}`;
-  // Hueco vacío: recetas o especial. Hueco especial: solo cambiar el tipo o la nota (para poner recetas, se vacía con ✕).
+  // Hueco vacío: recetas o especial. Hueco especial: solo cambiar el tipo o la nota (para poner recetas, se vacía antes).
   const actual = especialDe(menus, fecha, h);
   $('#elegir-especial').hidden = modo === 'receta';
-  $('#elegir-especial-ayuda').textContent = modo === 'especial' ? 'Elige el tipo y, si quieres, una nota. Para poner recetas, vacía el hueco con ✕.' : 'O deja el hueco sin receta:';
+  $('#elegir-especial-ayuda').textContent = modo === 'especial' ? 'Elige el tipo y, si quieres, una nota. Para poner recetas, vacía antes el hueco.' : 'O deja el hueco sin receta:';
   $('#elegir-nota').value = actual?.nota ?? '';
   for (const b of $('#elegir-especial').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.especial === actual?.especial));
   $('#elegir-buscar').hidden = $('#elegir-lista').hidden = $('#elegir-azar').hidden = modo === 'especial';
@@ -264,8 +279,8 @@ function pintarTemporada() {
   const lista = (n) => n.map((e) => `«${e}»`).join(' o ');
   const n = app.almacen.items('recetas').filter((r) => estacionesDe(r).some((e) => ahora.includes(NOMBRE_ESTACION[e]))).length;
   $('#rellenar-temporada').textContent = n
-    ? `🍂 De temporada en estas fechas: ${n === 1 ? '1 receta' : `${n} recetas`} con la etiqueta ${lista(ahora)}; saldrán más a menudo.`
-    : `🍂 Ninguna receta tiene la etiqueta ${lista(ahora)}. Pónsela a las de temporada para que salgan más a menudo en estas fechas.`;
+    ? `De temporada en estas fechas: ${n === 1 ? '1 receta' : `${n} recetas`} con la etiqueta ${lista(ahora)}; saldrán más a menudo.`
+    : `Ninguna receta tiene la etiqueta ${lista(ahora)}. Pónsela a las de temporada para que salgan más a menudo en estas fechas.`;
 }
 
 function abrirRellenar() {

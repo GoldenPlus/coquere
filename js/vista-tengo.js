@@ -3,7 +3,9 @@
 import { recetasConLoQueTengo, conIngrediente } from './tengo.js';
 import { indiceIngredientes, sugerirIngredientes } from './ingredientes.js';
 import { siempreHayDe } from './casa.js';
-import { $, el } from './dom.js';
+import { $, el, icono } from './dom.js';
+import { imagenReceta } from './listado.js';
+import { mostrarFoto } from './fotos.js';
 
 let app = null;
 /** Lo que tengo: dura mientras la app está abierta. */
@@ -33,18 +35,19 @@ function anadir(nombres) {
 
 function resultado({ receta, usa, faltan }) {
   return el('li', { class: 'tengo-receta' },
+    imagenReceta(receta, (img, ruta) => mostrarFoto(img, app.cliente, ruta), { perezosa: true }),
     el('a', { class: 'hueco-receta', href: `#receta/${encodeURIComponent(receta.id)}` }, receta.titulo),
     el('span', { class: 'tengo-usa' }, `Usa: ${usa.join(', ')}`),
     faltan.length
       ? el('span', { class: 'tengo-falta' }, `Te falta: ${faltan.join(', ')}`)
-      : el('span', { class: 'tengo-todo' }, '✓ Tienes todo'));
+      : el('span', { class: 'tengo-todo' }, icono('check'), 'Tienes todo'));
 }
 
 export function pintarTengo() {
   $('#tengo-fichas').replaceChildren(...tengo.map((t) => el('button', {
     type: 'button', class: 'ficha-filtro activa', 'aria-label': `Quitar ${t}`, title: 'Quitar',
     onclick: () => { tengo = tengo.filter((x) => x !== t); pintarTengo(); },
-  }, `${t} ✕`)));
+  }, t, icono('cerrar'))));
   $('#tengo-vaciar').hidden = tengo.length < 2;
   const lista = recetasConLoQueTengo(app.almacen.items('recetas'), tengo, { siempreHay: siempreHayDe(app.almacen.datos('ajustes')) });
   $('#tengo-resultados').replaceChildren(...lista.map(resultado));

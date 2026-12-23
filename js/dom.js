@@ -14,6 +14,18 @@ export function el(etiqueta, props = {}, ...hijos) {
   return nodo;
 }
 
+const SVG = 'http://www.w3.org/2000/svg';
+/** Icono del catálogo de index.html (`<symbol id="i-…">`). Decorativo: el nombre accesible lo pone el botón. */
+export function icono(nombre, clase = '') {
+  const svg = document.createElementNS(SVG, 'svg');
+  svg.setAttribute('class', `i ${clase}`.trim());
+  svg.setAttribute('aria-hidden', 'true');
+  const uso = document.createElementNS(SVG, 'use');
+  uso.setAttribute('href', `#i-${nombre}`);
+  svg.append(uso);
+  return svg;
+}
+
 let temporizadorAviso;
 export function aviso(texto) {
   const nodo = $('#aviso');
@@ -32,7 +44,7 @@ export function fechaLegible(iso) {
  * Devuelve la función que lo deja como estaba.
  */
 export function ocupado(boton, texto) {
-  const antes = boton.textContent;
+  const antes = [...boton.childNodes]; // Con sus iconos, no solo el texto.
   boton.disabled = true;
   boton.classList.add('cargando');
   boton.setAttribute('aria-busy', 'true');
@@ -41,6 +53,6 @@ export function ocupado(boton, texto) {
     boton.disabled = false;
     boton.classList.remove('cargando');
     boton.removeAttribute('aria-busy');
-    boton.textContent = antes;
+    boton.replaceChildren(...antes);
   };
 }

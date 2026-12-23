@@ -4,69 +4,106 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="referrer" content="no-referrer">
-  <meta name="theme-color" content="#4d6b2f">
+  <meta name="theme-color" content="#5b2a4e">
   <title>Coquere</title>
+  <link rel="preload" href="fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="icon" href="icono.svg" type="image/svg+xml">
   <!-- versiones: generado por npm run versionar -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-hwmBPw0TijSdtCz4tax8xlobeKqoMkZPjWZkX4MkAfk='; style-src 'self'; img-src 'self' blob: data:; connect-src https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
-  <link rel="stylesheet" href="css/app.css?v=b118a0ec76">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-EWtzej8ZyrK7z8bwTM1WbLjSegNglKfayqhUZoUyw48='; style-src 'self'; font-src 'self'; img-src 'self' blob: data:; connect-src https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+  <link rel="stylesheet" href="css/app.css?v=e6dc4f68c6">
   <script type="importmap">
   { "imports": {
       "./js/almacen.js": "./js/almacen.js?v=2c2105c5d6",
       "./js/casa.js": "./js/casa.js?v=ad839ede1d",
       "./js/compra.js": "./js/compra.js?v=9be008c7ba",
       "./js/config.js": "./js/config.js?v=640e00eb72",
-      "./js/dom.js": "./js/dom.js?v=749c587cc2",
+      "./js/dom.js": "./js/dom.js?v=c47ab0ecbf",
       "./js/equilibrio.js": "./js/equilibrio.js?v=6fd866f00c",
       "./js/escalado.js": "./js/escalado.js?v=2ed029e492",
       "./js/estado.js": "./js/estado.js?v=941b583a8f",
-      "./js/ficha.js": "./js/ficha.js?v=ac97a2d4f1",
-      "./js/filtros.js": "./js/filtros.js?v=42e5d71964",
-      "./js/formulario-receta.js": "./js/formulario-receta.js?v=b9fd67d1ac",
+      "./js/ficha.js": "./js/ficha.js?v=0983310518",
+      "./js/filtros.js": "./js/filtros.js?v=987e058c9d",
+      "./js/formulario-receta.js": "./js/formulario-receta.js?v=c7bc1bbb9a",
       "./js/fotos.js": "./js/fotos.js?v=a3917a6171",
       "./js/generador.js": "./js/generador.js?v=10e9db7e55",
       "./js/github.js": "./js/github.js?v=fd3d2078e2",
-      "./js/hoy.js": "./js/hoy.js?v=c1934e2f88",
-      "./js/ingredientes.js": "./js/ingredientes.js?v=3daaaade87",
-      "./js/listado.js": "./js/listado.js?v=f991ec5e74",
-      "./js/main.js": "./js/main.js?v=dcd47b13fe",
+      "./js/hoy.js": "./js/hoy.js?v=cf5f1e6189",
+      "./js/ingredientes.js": "./js/ingredientes.js?v=19d84e01be",
+      "./js/listado.js": "./js/listado.js?v=7f85867acf",
+      "./js/main.js": "./js/main.js?v=196cfd7981",
       "./js/menus.js": "./js/menus.js?v=e95a0d4057",
-      "./js/receta.js": "./js/receta.js?v=aaf8f429c0",
+      "./js/receta.js": "./js/receta.js?v=022713db68",
       "./js/recetas.js": "./js/recetas.js?v=89fc9e0555",
-      "./js/secciones.js": "./js/secciones.js?v=97ca0b5f3e",
+      "./js/secciones.js": "./js/secciones.js?v=7628d04dcf",
       "./js/tengo.js": "./js/tengo.js?v=0e508b9124",
       "./js/texto.js": "./js/texto.js?v=847e5e4645",
-      "./js/vista-casa.js": "./js/vista-casa.js?v=018ccdd880",
-      "./js/vista-compra.js": "./js/vista-compra.js?v=25b4aebffb",
-      "./js/vista-menu.js": "./js/vista-menu.js?v=f8373f98be",
-      "./js/vista-tengo.js": "./js/vista-tengo.js?v=d6adb25ff4"
+      "./js/vista-casa.js": "./js/vista-casa.js?v=c4954d5fe5",
+      "./js/vista-compra.js": "./js/vista-compra.js?v=a50567c755",
+      "./js/vista-menu.js": "./js/vista-menu.js?v=f36681aff8",
+      "./js/vista-tengo.js": "./js/vista-tengo.js?v=a1da182ce2"
   } }
   </script>
-  <script type="module" src="js/main.js?v=dcd47b13fe"></script>
+  <script type="module" src="js/main.js?v=196cfd7981"></script>
   <!-- /versiones -->
 </head>
 <body>
+  <svg class="catalogo" aria-hidden="true">
+    <symbol id="i-recetas" viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 3.5 4.8v13.7c3.5-.3 6.5.2 8.5 1.7 2-1.5 5-2 8.5-1.7V4.8C17 4.5 14 5 12 6.5zM12 6.5v13.7"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h3M8 17h6"/></symbol>
+    <symbol id="i-compra" viewBox="0 0 24 24"><path d="M3.5 10h17l-1.7 8.3a2.5 2.5 0 0 1-2.5 2H7.7a2.5 2.5 0 0 1-2.5-2zM8 10l3-6M16 10l-3-6M10 13.5v3.5M14 13.5v3.5"/></symbol>
+    <symbol id="i-tengo" viewBox="0 0 24 24"><rect x="5.5" y="3" width="13" height="18" rx="3"/><path d="M5.5 10h13M9 6v1.5M9 13v3"/></symbol>
+    <symbol id="i-ajustes" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+    <symbol id="i-recargar" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3L20 9.3M20 4.5v4.8h-4.8"/></symbol>
+    <symbol id="i-buscar" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></symbol>
+    <symbol id="i-filtros" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></symbol>
+    <symbol id="i-mas" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-menos" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-cerrar" viewBox="0 0 24 24"><path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-atras" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="i-siguiente" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-arriba" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+    <symbol id="i-abajo" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+    <symbol id="i-cambiar" viewBox="0 0 24 24"><path d="M4 8.5h14M14.5 5 18 8.5 14.5 12M20 15.5H6M9.5 12 6 15.5 9.5 19"/></symbol>
+    <symbol id="i-editar" viewBox="0 0 24 24"><path d="M4 20l1-4.5L16 4.5a2 2 0 0 1 3 0l.5.5a2 2 0 0 1 0 3L8.5 19z"/></symbol>
+    <symbol id="i-puntos" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><circle cx="5.5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18.5" cy="12" r="1.7"/></g></symbol>
+    <symbol id="i-camara" viewBox="0 0 24 24"><path d="M4 8.5h3.5L9 6h6l1.5 2.5H20V19H4z"/><circle cx="12" cy="13.5" r="3.2"/></symbol>
+    <symbol id="i-reloj" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+    <symbol id="i-gorro" viewBox="0 0 24 24"><path d="M7 14.5a4 4 0 1 1 .8-7.9 4.5 4.5 0 0 1 8.4 0 4 4 0 1 1 .8 7.9V20H7zM7 17h10"/></symbol>
+    <symbol id="i-gente" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2"/><path d="M3 19.5c0-3.5 2.5-5.5 6-5.5s6 2 6 5.5M15.5 5.7a3.2 3.2 0 0 1 0 5.6M17.5 14.3c2.2.7 3.5 2.5 3.5 5.2"/></symbol>
+    <symbol id="i-estrella" viewBox="0 0 24 24"><path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1.1 5.9L12 16.8l-5.3 2.9 1.1-5.9-4.3-4.1 5.9-.8z"/></symbol>
+    <symbol id="i-casa" viewBox="0 0 24 24"><path d="M4 11.5 12 4.5l8 7M6 10v10h12V10M10 20v-5.5h4V20"/></symbol>
+    <symbol id="i-compartir" viewBox="0 0 24 24"><path d="M12 15V4M8 7.5 12 3.5l4 4M5 12.5V20h14v-7.5"/></symbol>
+    <symbol id="i-chispa" viewBox="0 0 24 24"><path d="M11 4c.7 4.5 2.5 6.3 7 7-4.5.7-6.3 2.5-7 7-.7-4.5-2.5-6.3-7-7 4.5-.7 6.3-2.5 7-7zM18.5 16v4M16.5 18h4"/></symbol>
+    <symbol id="i-dado" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><g fill="currentColor" stroke="none"><circle cx="8.5" cy="8.5" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="15.5" cy="15.5" r="1.3"/></g></symbol>
+    <symbol id="i-cubiertos" viewBox="0 0 24 24"><path d="M7 3v18M4.5 3v5a2.5 2.5 0 0 0 5 0V3M17 21v-7M17 14c-2 0-3-1.5-3-5s1-6 3-6z"/></symbol>
+    <symbol id="i-d-olla" viewBox="0 0 48 48"><path d="M8 20h32v11a9 9 0 0 1-9 9H17a9 9 0 0 1-9-9z"/><path opacity=".55" d="M4 22h5v5H7a3 3 0 0 1-3-3zM39 22h5v2a3 3 0 0 1-3 3h-2z"/><rect opacity=".75" x="7" y="15" width="34" height="4" rx="2"/><path opacity=".5" d="M21 11a3 3 0 0 1 6 0v3h-6z"/></symbol>
+    <symbol id="i-d-pescado" viewBox="0 0 48 48"><path d="M4 24c6-9 17-12 27-5l9-6c-1 4-2 7-2 11s1 7 2 11l-9-6c-10 7-21 4-27-5z"/><circle cx="13" cy="22" r="2" fill="var(--superficie)"/><path opacity=".4" d="M20 16c3 5 3 11 0 16l3 .3c3-5 3-11.600 0-16.600z" fill="var(--superficie)"/></symbol>
+    <symbol id="i-d-huevo" viewBox="0 0 48 48"><path opacity=".35" d="M8 27c-3-8 4-9 8-14 4-6 12-5 15 1 2 4 9 4 10 11 1 9-8 13-17 13S11 35 8 27z"/><circle cx="25" cy="25" r="8"/></symbol>
+    <symbol id="i-d-cuenco" viewBox="0 0 48 48"><path d="M5 24h38c0 9-6 16-15 16h-8C11 40 5 33 5 24z"/><path opacity=".55" d="M9 22c0-5 4-8 8-6 2-6 11-6 13 0 5-2 9 1 9 6z"/><path opacity=".8" d="M25 14c0-5 3-8 8-8 0 5-3 8-8 8z"/></symbol>
+    <symbol id="i-d-postre" viewBox="0 0 48 48"><path d="M6 30h36v7a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3z"/><path opacity=".5" d="M6 28 33 14c5 2 9 7 9 14z"/><circle cx="31" cy="11" r="4"/></symbol>
+  </svg>
   <header class="cabecera">
-    <div class="fila">
-      <h1>Coquere</h1>
-      <button id="btn-recargar" class="icono" type="button" title="Recargar" aria-label="Recargar">⟳</button>
-      <button id="btn-ajustes" class="icono" type="button" title="Ajustes" aria-label="Ajustes">⚙</button>
-    </div>
+    <h1><a href="#"><img src="icono.svg" alt="" width="36" height="36"><span>Coquere</span></a></h1>
+    <button id="btn-recargar" class="icono" type="button" title="Recargar" aria-label="Recargar"><svg class="i" aria-hidden="true"><use href="#i-recargar"/></svg></button>
+    <button id="btn-ajustes" class="icono" type="button" title="Ajustes" aria-label="Ajustes"><svg class="i" aria-hidden="true"><use href="#i-ajustes"/></svg></button>
   </header>
 
+  <nav id="pestanas" class="pestanas" aria-label="Secciones" hidden>
+    <a id="pestana-recetas" href="#"><svg class="i" aria-hidden="true"><use href="#i-recetas"/></svg>Recetas</a>
+    <a id="pestana-menu" href="#menu"><svg class="i" aria-hidden="true"><use href="#i-menu"/></svg>Menú</a>
+    <a id="pestana-compra" href="#compra"><svg class="i" aria-hidden="true"><use href="#i-compra"/></svg>Compra</a>
+    <a id="pestana-tengo" href="#tengo"><svg class="i" aria-hidden="true"><use href="#i-tengo"/></svg>Tengo</a>
+  </nav>
+
   <main>
-    <nav id="pestanas" class="pestanas" aria-label="Secciones" hidden>
-      <a id="pestana-recetas" href="#">Recetas</a>
-      <a id="pestana-menu" href="#menu">Menú</a>
-      <a id="pestana-compra" href="#compra">Compra</a>
-      <a id="pestana-tengo" href="#tengo">Tengo</a>
-    </nav>
     <p id="estado" class="estado" role="status"></p>
     <section id="recetario" hidden>
       <div id="hoy" class="tarjeta-hoy" hidden></div>
+      <h2 class="titulo-vista">Nuestras recetas</h2>
       <div class="buscador">
-        <input id="buscar" type="search" placeholder="Buscar por título o ingrediente" aria-label="Buscar recetas" autocomplete="off" enterkeyhint="search">
-        <button id="btn-filtros" type="button" class="secundario" aria-expanded="false" aria-controls="filtros">Filtros</button>
+        <span class="campo-buscar"><svg class="i" aria-hidden="true"><use href="#i-buscar"/></svg><input id="buscar" type="search" placeholder="Buscar por título o ingrediente" aria-label="Buscar recetas" autocomplete="off" enterkeyhint="search"></span>
+        <button id="btn-filtros" type="button" class="secundario" aria-expanded="false" aria-controls="filtros"><svg class="i" aria-hidden="true"><use href="#i-filtros"/></svg><span id="btn-filtros-texto">Filtros</span></button>
       </div>
       <div id="filtros" class="panel-filtros" hidden></div>
       <p class="resumen"><span id="resumen-recetas"></span> · <span id="resumen-fecha"></span><button id="quitar-filtros" type="button" class="enlace" hidden>Quitar filtros</button></p>
@@ -74,22 +111,21 @@
     </section>
     <section id="vista-menu" hidden>
       <div class="barra-semana">
-        <button id="semana-anterior" class="icono" type="button" title="Semana anterior" aria-label="Semana anterior">‹</button>
+        <button id="semana-anterior" class="icono" type="button" title="Semana anterior" aria-label="Semana anterior"><svg class="i" aria-hidden="true"><use href="#i-atras"/></svg></button>
         <h2 id="semana-nombre"></h2>
-        <button id="semana-siguiente" class="icono" type="button" title="Semana siguiente" aria-label="Semana siguiente">›</button>
+        <button id="semana-siguiente" class="icono" type="button" title="Semana siguiente" aria-label="Semana siguiente"><svg class="i" aria-hidden="true"><use href="#i-siguiente"/></svg></button>
         <button id="semana-hoy" class="secundario" type="button">Hoy</button>
-      </div>
-      <div class="acciones-semana">
-        <button id="semana-rellenar" class="secundario" type="button">✨ Rellenar huecos</button>
+        <button id="semana-rellenar" type="button"><svg class="i" aria-hidden="true"><use href="#i-chispa"/></svg>Rellenar huecos</button>
       </div>
       <ul id="equilibrio" class="equilibrio" aria-label="Equilibrio de la semana: raciones de cada proteína frente a lo recomendado"></ul>
       <div id="semana" class="semana"></div>
     </section>
     <section id="vista-compra" hidden>
       <div class="barra-compra">
-        <p id="compra-rango" class="ayuda"></p>
-        <button id="compra-generar" class="secundario" type="button">🛒 Generar lista</button>
+        <div><h2 class="titulo-vista">Lista de la compra</h2><p id="compra-rango" class="ayuda"></p></div>
+        <button id="compra-generar" type="button"><svg class="i" aria-hidden="true"><use href="#i-chispa"/></svg>Generar lista</button>
       </div>
+      <progress id="compra-progreso" class="progreso" max="1" value="0" aria-label="Comprado" hidden></progress>
       <form id="compra-anadir" class="anadir-compra">
         <input name="texto" maxlength="80" placeholder="Añadir algo: pilas, papel de cocina…" aria-label="Añadir a la lista" autocomplete="off" enterkeyhint="done">
         <button type="submit">Añadir</button>
@@ -97,11 +133,12 @@
       <div id="compra-lista" class="secciones-compra"></div>
       <div id="compra-comprobar"></div>
       <div class="pie-compra">
-        <button id="compra-compartir" class="secundario" type="button" hidden>📤 Compartir</button>
+        <button id="compra-compartir" class="secundario" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-compartir"/></svg>Compartir</button>
         <button id="compra-quitar-marcadas" class="secundario" type="button" hidden>Quitar lo marcado</button>
       </div>
     </section>
     <section id="vista-tengo" hidden>
+      <h2 class="titulo-vista">¿Qué tengo en casa?</h2>
       <form id="tengo-anadir" class="anadir-compra">
         <input name="texto" maxlength="120" placeholder="Tengo… pollo, calabacín, nata" aria-label="Ingredientes que tienes" autocomplete="off" enterkeyhint="done" autocapitalize="off">
         <button type="submit">Añadir</button>
@@ -113,17 +150,17 @@
     </section>
     <section id="vista-ficha" hidden>
       <div class="barra-ficha">
-        <button id="ficha-volver" class="secundario" type="button">← Recetas</button>
+        <button id="ficha-volver" class="secundario" type="button"><svg class="i" aria-hidden="true"><use href="#i-atras"/></svg><span id="ficha-volver-texto">Recetas</span></button>
         <span class="hueco"></span>
-        <button id="ficha-editar" class="secundario" type="button" hidden>✎ Editar</button>
+        <button id="ficha-editar" class="secundario" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-editar"/></svg>Editar</button>
       </div>
       <div id="ficha"></div>
-      <p id="ficha-pantalla" class="ayuda pantalla" hidden>☀ La pantalla no se apagará mientras tengas abierta la receta.</p>
+      <p id="ficha-pantalla" class="ayuda pantalla" hidden>La pantalla no se apagará mientras tengas abierta la receta.</p>
       <div class="botones borrar-receta"><button id="ficha-borrar" class="peligro" type="button" hidden>Borrar receta</button></div>
     </section>
   </main>
 
-  <button id="btn-nueva" class="flotante" type="button" hidden>＋ Nueva receta</button>
+  <button id="btn-nueva" class="flotante" type="button" hidden><svg class="i" aria-hidden="true"><use href="#i-mas"/></svg><span>Nueva receta</span></button>
 
   <div id="aviso" class="aviso" role="status" aria-live="polite"></div>
 
@@ -152,7 +189,7 @@
         <p id="receta-foto-estado" class="ayuda" role="status"></p>
         <div class="botones izquierda">
           <label class="boton secundario">
-            <span id="receta-foto-elegir-texto">📷 Añadir foto</span>
+            <svg class="i" aria-hidden="true"><use href="#i-camara"/></svg><span id="receta-foto-elegir-texto">Añadir foto</span>
             <input id="receta-foto-archivo" type="file" accept="image/*" hidden>
           </label>
           <button id="receta-foto-quitar" type="button" class="secundario" hidden>Quitar foto</button>
@@ -180,13 +217,13 @@
       <fieldset>
         <legend>Ingredientes</legend>
         <ul id="receta-ingredientes" class="filas"></ul>
-        <button id="receta-anadir-ingrediente" type="button" class="secundario">＋ Ingrediente</button>
+        <button id="receta-anadir-ingrediente" type="button" class="secundario"><svg class="i" aria-hidden="true"><use href="#i-mas"/></svg>Ingrediente</button>
       </fieldset>
 
       <fieldset>
         <legend>Pasos</legend>
         <ol id="receta-pasos" class="filas pasos"></ol>
-        <button id="receta-anadir-paso" type="button" class="secundario">＋ Paso</button>
+        <button id="receta-anadir-paso" type="button" class="secundario"><svg class="i" aria-hidden="true"><use href="#i-mas"/></svg>Paso</button>
       </fieldset>
 
       <div class="botones pie">
@@ -203,12 +240,12 @@
       <div id="elegir-especial" class="elegir-especial" hidden>
         <p id="elegir-especial-ayuda" class="ayuda">O deja el hueco sin receta:</p>
         <div class="botones-especial">
-          <button type="button" class="secundario" data-especial="fuera">🍴 Comemos fuera</button>
-          <button type="button" class="secundario" data-especial="libre">🎲 Libre / improvisar</button>
+          <button type="button" class="secundario" data-especial="fuera"><svg class="i" aria-hidden="true"><use href="#i-cubiertos"/></svg>Comemos fuera</button>
+          <button type="button" class="secundario" data-especial="libre"><svg class="i" aria-hidden="true"><use href="#i-dado"/></svg>Libre / improvisar</button>
         </div>
         <input id="elegir-nota" type="text" maxlength="200" placeholder="Nota opcional, p. ej. «en casa de la abuela»" aria-label="Nota del hueco" autocomplete="off">
       </div>
-      <button id="elegir-azar" type="button" class="secundario azar">🎲 Que elija la app</button>
+      <button id="elegir-azar" type="button" class="secundario azar"><svg class="i" aria-hidden="true"><use href="#i-dado"/></svg>Que elija la app</button>
       <input id="elegir-buscar" type="search" placeholder="Buscar por título o ingrediente" aria-label="Buscar receta" autocomplete="off">
       <ul id="elegir-lista" class="opciones-receta"></ul>
       <div class="botones pie">
@@ -238,7 +275,7 @@
         <label>Desde <input name="desde" type="date" required></label>
         <label>Hasta <input name="hasta" type="date" required></label>
       </div>
-      <label class="casilla"><input name="reemplazar" type="checkbox"> Cambiar también las recetas que puso la app (✨)</label>
+      <label class="casilla"><input name="reemplazar" type="checkbox"> Cambiar también las recetas que puso la app</label>
       <p class="ayuda">Salen recetas con la etiqueta «comida» o «cena» según el hueco (las que no llevan ninguna de las dos valen para ambos), de las categorías elegidas en Ajustes, sin repetir en una semana y con preferencia por las mejor puntuadas.</p>
       <p id="rellenar-error" class="error" role="alert"></p>
       <div class="botones">

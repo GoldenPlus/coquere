@@ -1,10 +1,11 @@
 // Tarjeta «Hoy» encima del listado: la comida y la cena del menú de hoy.
 
 import { HUECOS, ESPECIALES, entradasDe, especialDe, esEspecial, sumarDias, leerFecha } from './menus.js';
-import { el } from './dom.js';
+import { el, icono } from './dom.js';
+import { imagenReceta } from './listado.js';
 
 const NOMBRE_HUECO = { comida: 'Comida', cena: 'Cena' };
-const ICONO_ESPECIAL = { fuera: '🍴', libre: '🎲' };
+export const ICONO_ESPECIAL = { fuera: 'cubiertos', libre: 'dado' };
 
 /** Días después de un plato en los que, si vuelve a salir, se avisa de cocinar el doble. */
 export const DIAS_COCINAR_DOBLE = 3;
@@ -56,30 +57,39 @@ export function menuDelDia(menus, recetas, fecha) {
   });
 }
 
-/** Contenido de la tarjeta. */
-export function construirHoy(dia, fecha) {
-  const nada = dia.every((h) => !h.especial && !h.platos.length);
-  const titulo = el('h2', {}, 'Hoy');
-  if (nada) {
-    return [titulo, el('p', { class: 'hoy-vacio' }, 'Sin planificar. ', el('a', { href: `#menu/${fecha}` }, 'Ir al menú'))];
+/** Saludo según la hora del dispositivo. */
+export const saludo = (hora) => (hora < 6 ? 'Buenas noches' : hora < 13 ? 'Buenos días' : hora < 21 ? 'Buenas tardes' : 'Buenas noches');
+
+const textoRaciones = (n) => (n === 1 ? '1 ración' : `${n} raciones`);
+
+function huecoDeHoy({ hueco, especial, platos }, fecha, verFoto) {
+  const nombre = el('span', { class: 'hoy-nombre' }, NOMBRE_HUECO[hueco]);
+  if (especial) {
+    return el('div', { class: 'hoy-hueco' },
+      el('span', { class: 'imagen tono-mantequilla', 'aria-hidden': 'true' }, icono(ICONO_ESPECIAL[especial.especial] ?? 'cubiertos', 'dibujo')),
+      el('div', { class: 'hoy-platos' }, nombre, el('span', { class: 'hoy-titulo' }, ESPECIALES[especial.especial] ?? especial.especial), especial.nota && el('span', { class: 'hoy-raciones' }, especial.nota)));
   }
+  if (!platos.length) {
+    return el('a', { class: 'hoy-hueco hoy-sin', href: `#menu/${fecha}` },
+      el('span', { class: 'imagen', 'aria-hidden': 'true' }, icono('mas', 'dibujo')),
+      el('div', { class: 'hoy-platos' }, nombre, el('span', { class: 'hoy-titulo' }, 'Sin planificar'), el('span', { class: 'hoy-raciones' }, 'Elegir en el menú')));
+  }
+  return el('div', { class: 'hoy-hueco' },
+    imagenReceta(platos[0].receta, verFoto),
+    el('div', { class: 'hoy-platos' }, nombre, platos.map(({ receta, raciones, doble }) => [
+      el('a', { class: 'hoy-titulo', href: enlaceReceta(receta.id, fecha, hueco) }, receta.titulo),
+      el('span', { class: 'hoy-raciones' }, textoRaciones(raciones)),
+      doble && el('span', { class: 'cocinar-doble' }, icono('d-olla'), textoCocinarDoble(doble, fecha)),
+    ]).flat()));
+}
+
+/** Portada: saludo, fecha y la comida y la cena de hoy. `verFoto(img, ruta)` carga las fotos. */
+export function construirHoy(dia, fecha, { nombre = '', hora = new Date().getHours(), verFoto = null } = {}) {
+  const cuando = leerFecha(fecha).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
   return [
-    titulo,
-    ...dia.map(({ hueco, especial, platos }) => el(
-      'div',
-      { class: 'hoy-hueco' },
-      el('span', { class: 'hueco-nombre' }, NOMBRE_HUECO[hueco]),
-      el('div', { class: 'hoy-platos' },
-        especial
-          ? [el('span', { class: 'hueco-especial' }, `${ICONO_ESPECIAL[especial.especial] ?? ''} ${ESPECIALES[especial.especial] ?? especial.especial}`.trim()),
-             especial.nota && el('span', { class: 'hueco-nota' }, especial.nota)]
-          : platos.length
-            ? platos.map(({ receta, raciones, doble }) => el('div', { class: 'hoy-plato' },
-                el('a', { class: 'hueco-receta', href: enlaceReceta(receta.id, fecha, hueco) }, receta.titulo,
-                  el('span', { class: 'hoy-raciones' }, ` · ${raciones === 1 ? '1 ración' : `${raciones} raciones`}`)),
-                doble && el('span', { class: 'cocinar-doble' }, `🍲 ${textoCocinarDoble(doble, fecha)}`)))
-            : el('a', { class: 'hoy-sin', href: `#menu/${fecha}` }, 'Sin planificar'),
-      ),
-    )),
+    el('div', { class: 'hoy-saludo' },
+      el('h2', {}, `${saludo(hora)}${nombre ? `, ${nombre}` : ''}`),
+      el('p', {}, `Hoy, ${cuando}`)),
+    ...dia.map((h) => huecoDeHoy(h, fecha, verFoto)),
   ];
 }

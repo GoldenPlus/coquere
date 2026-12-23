@@ -4,7 +4,8 @@ import { UNIDADES, PROTEINAS, nuevaReceta } from './receta.js';
 import { crearReceta, editarReceta, prepararReceta, textoALista, RecetaInvalidaError, RecetaCambiadaError } from './recetas.js';
 import { reducirFoto, subirFoto, borrarFoto, mostrarFoto } from './fotos.js';
 import { indiceIngredientes, sugerirIngredientes } from './ingredientes.js';
-import { $, el, ocupado, fechaLegible } from './dom.js';
+import { $, el, icono, ocupado, fechaLegible } from './dom.js';
+import { etiquetaProteina } from './filtros.js';
 
 const dialogo = () => $('#dlg-receta');
 const formulario = () => $('#form-receta');
@@ -83,7 +84,7 @@ function filaIngrediente(i = { cantidad: '', unidad: 'g', nombre: '', detalle: '
     unidad,
     campoNombre(i.nombre),
     el('input', { class: 'ing-detalle', placeholder: 'Detalle (opcional)', 'aria-label': 'Detalle', value: i.detalle }),
-    el('button', { type: 'button', class: 'icono quitar', title: 'Quitar ingrediente', 'aria-label': 'Quitar ingrediente', onclick: () => quitar(fila) }, '✕'),
+    el('button', { type: 'button', class: 'icono quitar', title: 'Quitar ingrediente', 'aria-label': 'Quitar ingrediente', onclick: () => quitar(fila) }, icono('cerrar')),
   );
   return fila;
 }
@@ -107,9 +108,9 @@ function filaPaso(texto = '') {
     el(
       'div',
       { class: 'mover' },
-      el('button', { type: 'button', class: 'icono', title: 'Subir', 'aria-label': 'Subir paso', onclick: () => fila.previousElementSibling?.before(fila) }, '↑'),
-      el('button', { type: 'button', class: 'icono', title: 'Bajar', 'aria-label': 'Bajar paso', onclick: () => fila.nextElementSibling?.after(fila) }, '↓'),
-      el('button', { type: 'button', class: 'icono quitar', title: 'Quitar paso', 'aria-label': 'Quitar paso', onclick: () => quitar(fila) }, '✕'),
+      el('button', { type: 'button', class: 'icono', title: 'Subir', 'aria-label': 'Subir paso', onclick: () => fila.previousElementSibling?.before(fila) }, icono('arriba')),
+      el('button', { type: 'button', class: 'icono', title: 'Bajar', 'aria-label': 'Bajar paso', onclick: () => fila.nextElementSibling?.after(fila) }, icono('abajo')),
+      el('button', { type: 'button', class: 'icono quitar', title: 'Quitar paso', 'aria-label': 'Quitar paso', onclick: () => quitar(fila) }, icono('cerrar')),
     ),
   );
   return fila;
@@ -141,8 +142,8 @@ function pintarProteinas(elegidas) {
     pintarProteinas(nuevas);
   };
   $('#receta-proteinas').replaceChildren(
-    ...Object.entries(PROTEINAS).map(([p, { nombre, icono }]) =>
-      el('button', { type: 'button', class: `ficha-filtro${elegidas.includes(p) ? ' activa' : ''}`, 'aria-pressed': String(elegidas.includes(p)), 'data-proteina': p, onclick: () => tocar(p) }, `${icono} ${nombre}`)),
+    ...Object.keys(PROTEINAS).map((p) =>
+      el('button', { type: 'button', class: `ficha-filtro${elegidas.includes(p) ? ' activa' : ''}`, 'aria-pressed': String(elegidas.includes(p)), 'data-proteina': p, onclick: () => tocar(p) }, etiquetaProteina(p))),
   );
 }
 
@@ -188,7 +189,7 @@ function pintarFoto() {
   } else if (ruta) {
     mostrarFoto(img, appActual.cliente, ruta);
   }
-  $('#receta-foto-elegir-texto').textContent = hay ? '📷 Cambiar foto' : '📷 Añadir foto';
+  $('#receta-foto-elegir-texto').textContent = hay ? 'Cambiar foto' : 'Añadir foto';
   $('#receta-foto-quitar').hidden = !hay;
 }
 

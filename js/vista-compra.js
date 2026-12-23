@@ -9,7 +9,7 @@ import { leerFecha, anadirASiempreHay } from './menus.js';
 import { basicosDe, siempreHayDe } from './casa.js';
 import { cubre } from './ingredientes.js';
 import { hoyISO } from './vista-menu.js';
-import { $, el, aviso, ocupado } from './dom.js';
+import { $, el, icono, aviso, ocupado } from './dom.js';
 
 let app = null;
 let alCambiar = () => {};
@@ -90,17 +90,17 @@ function linea(l, siempreHay) {
     el('button', {
       type: 'button', class: 'marca', role: 'checkbox', 'aria-checked': String(Boolean(l.comprado)),
       'aria-label': `${l.nombre}${cantidad ? `, ${cantidad}` : ''}`, onclick: () => marcar(l),
-    }, el('span', { class: 'casilla', 'aria-hidden': 'true' }, l.comprado ? '✓' : ''), el('span', { class: 'nombre' }, l.nombre)),
+    }, el('span', { class: 'casilla', 'aria-hidden': 'true' }, l.comprado && icono('check')), el('span', { class: 'nombre' }, l.nombre)),
     el('span', { class: 'cantidad' }, cantidad || (l.manual || l.basico ? '' : 'a ojo')),
     el('span', { class: 'acciones' },
       !yaEsSiempreHay && el('button', {
         type: 'button', class: 'icono', title: 'Siempre hay en casa', 'aria-label': `${l.nombre}: siempre hay en casa`,
         onclick: (e) => pasarASiempreHay(e.currentTarget, l),
-      }, '🏠'),
+      }, icono('casa')),
       el('button', {
         type: 'button', class: 'icono', title: 'Quitar de la lista', 'aria-label': `Quitar ${l.nombre} de la lista`,
         onclick: (e) => guardar(e.currentTarget, () => quitarDeLista(app.cliente, l, app.config.nombre)),
-      }, '✕')),
+      }, icono('cerrar'))),
     (para || l.acabado) && el('span', { class: 'para' },
       l.acabado && 'Se ha acabado',
       l.acabado && para && ' · ',
@@ -133,6 +133,9 @@ export function pintarCompra() {
     datos?.desde && `Menú del ${fechaCorta(datos.desde)} al ${fechaCorta(datos.hasta)}`,
     items.length && (marcadas ? `quedan ${faltan} de ${items.length}` : cosas(items.length)),
   ].filter(Boolean).join(' · ');
+  $('#compra-progreso').hidden = !items.length;
+  $('#compra-progreso').max = items.length || 1;
+  $('#compra-progreso').value = marcadas;
   $('#compra-compartir').hidden = !faltan;
   $('#compra-quitar-marcadas').hidden = !marcadas;
   $('#compra-quitar-marcadas').textContent = `Quitar lo marcado (${marcadas})`;

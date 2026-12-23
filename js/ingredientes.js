@@ -2,6 +2,14 @@
 
 import { normalizar } from './texto.js';
 
+const sinPlural = (p) => (p.length <= 3 ? p : p.replace(/ces$/, 'z').replace(/s$/, '').replace(/e$/, ''));
+
+/** Ingredientes en gallego que son el mismo en castellano, para que la compra los sume y los ponga en su sección. */
+const GALLEGO = new Map(`allo ajo, ameixa almeja, azucre azúcar, cebola cebolla, cenoria zanahoria, chourizo chorizo,
+  faba alubia, fariña harina, garavanzo garbanzo, leite leche, lentella lenteja, loureiro laurel, manteiga mantequilla,
+  mexillón mejillón, millo maíz, ovo huevo, pataca patata, peixe pescado, pemento pimiento, perexil perejil, polbo pulpo,
+  queixo queso, tenreira ternera, xamón jamón`.split(',').map((par) => normalizar(par).split(' ').map(sinPlural)));
+
 /**
  * Clave para comparar ingredientes: sin tildes ni mayúsculas y cada palabra sin plural.
  * «Tomates» y «tomate», «limones» y «limón», «nueces» y «nuez» dan la misma clave.
@@ -11,7 +19,7 @@ export function claveIngrediente(nombre) {
   return normalizar(nombre)
     .split(' ')
     .filter(Boolean)
-    .map((p) => (p.length <= 3 ? p : p.replace(/ces$/, 'z').replace(/s$/, '').replace(/e$/, '')))
+    .map((p) => GALLEGO.get(sinPlural(p)) ?? sinPlural(p))
     .join(' ');
 }
 

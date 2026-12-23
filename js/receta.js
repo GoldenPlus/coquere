@@ -36,14 +36,14 @@ export const UNIDADES = {
  * semanal. «vegetal»: sin carne, pescado, huevo ni legumbre; no se combina con las demás.
  */
 export const PROTEINAS = {
-  'carne blanca': { nombre: 'Carne blanca', icono: '🍗' },
-  'carne roja': { nombre: 'Carne roja', icono: '🥩' },
-  'pescado blanco': { nombre: 'Pescado blanco', icono: '🐟' },
-  'pescado azul': { nombre: 'Pescado azul', icono: '🐟' },
-  marisco: { nombre: 'Marisco', icono: '🦐' },
-  huevo: { nombre: 'Huevo', icono: '🥚' },
-  legumbre: { nombre: 'Legumbre', icono: '🫘' },
-  vegetal: { nombre: 'Vegetal', icono: '🥦' },
+  'carne blanca': { nombre: 'Carne blanca' },
+  'carne roja': { nombre: 'Carne roja' },
+  'pescado blanco': { nombre: 'Pescado blanco' },
+  'pescado azul': { nombre: 'Pescado azul' },
+  marisco: { nombre: 'Marisco' },
+  huevo: { nombre: 'Huevo' },
+  legumbre: { nombre: 'Legumbre' },
+  vegetal: { nombre: 'Vegetal' },
 };
 
 /** Lista de proteínas válidas, sin repetir y en el orden de PROTEINAS. «vegetal» solo si no hay otra. */

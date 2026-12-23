@@ -9,3 +9,6 @@ AGENTS.md
 
 # Fotos de recetas para procesar en local: nunca al repo público
 recetas_por_procesar/
+
+# Copia local de los datos para la vista previa
+datos_local/

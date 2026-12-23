@@ -59,7 +59,8 @@ function render() {
   const enCompra = hayDatos && vista.tipo === 'compra';
   const enTengo = hayDatos && vista.tipo === 'tengo';
   const otraVista = enFicha || enMenu || enCompra || enTengo;
-  $('#pestanas').hidden = !hayDatos || enFicha;
+  $('#pestanas').hidden = !hayDatos;
+  document.body.dataset.vista = hayDatos ? vista.tipo : 'inicio';
   $('#recetario').hidden = !hayDatos || otraVista;
   $('#vista-menu').hidden = !enMenu;
   $('#vista-compra').hidden = !enCompra;
@@ -79,7 +80,7 @@ function render() {
   if (enTengo) return pintarTengo();
   const hoy = hoyISO();
   $('#hoy').hidden = false;
-  $('#hoy').replaceChildren(...construirHoy(menuDelDia(app.almacen.items('menus'), recetas, hoy), hoy));
+  $('#hoy').replaceChildren(...construirHoy(menuDelDia(app.almacen.items('menus'), recetas, hoy), hoy, { nombre: app.config.nombre, verFoto }));
   const visibles = filtrarRecetas(recetas, filtros);
   const filtrando = visibles.length !== recetas.length || filtros.texto.trim() !== '' || filtrosActivos(filtros) > 0;
   const total = recetas.length === 1 ? '1 receta' : `${recetas.length} recetas`;
@@ -87,7 +88,7 @@ function render() {
   $('#resumen-fecha').textContent = `actualizado ${fechaLegible(app.almacen.fecha)}`;
   $('#quitar-filtros').hidden = !filtrando;
   const n = filtrosActivos(filtros);
-  $('#btn-filtros').textContent = n ? `Filtros (${n})` : 'Filtros';
+  $('#btn-filtros-texto').textContent = n ? `Filtros (${n})` : 'Filtros';
   $('#btn-filtros').classList.toggle('activo', n > 0);
   if (!$('#filtros').hidden) $('#filtros').replaceChildren(...construirPanel(recetas, filtros, cambiarFiltros).filter(Boolean));
   if (recetas.length && !visibles.length) {
@@ -127,7 +128,7 @@ function desdeElMenu(receta, { fecha, hueco }) {
   if (!entrada) return { raciones: null, avisoMenu: null };
   const doble = cocinarDoble(menus, fecha, hueco, receta.id);
   return doble
-    ? { raciones: doble.raciones, avisoMenu: `🍲 ${textoCocinarDoble(doble, fecha)} (${doble.propias} para esta ${hueco} y ${doble.raciones - doble.propias} para después). Las cantidades ya están sumadas.` }
+    ? { raciones: doble.raciones, avisoMenu: `${textoCocinarDoble(doble, fecha)} (${doble.propias} para esta ${hueco} y ${doble.raciones - doble.propias} para después). Las cantidades ya están sumadas.` }
     : { raciones: entrada.raciones, avisoMenu: null };
 }
 
@@ -152,7 +153,7 @@ function cambioDeVista() {
   render();
   const { tipo } = vistaEnDireccion();
   if (tipo !== 'receta') fichaPintada = null;
-  $('#ficha-volver').textContent = { menu: '← Menú', tengo: '← Tengo' }[history.state?.desde] ?? '← Recetas';
+  $('#ficha-volver-texto').textContent = { menu: 'Menú', tengo: 'Tengo' }[history.state?.desde] ?? 'Recetas';
   if (tipo !== vistaAnterior) window.scrollTo(0, tipo === 'receta' ? 0 : scrollPorVista[tipo]);
   if (tipo === 'compra' && vistaAnterior !== 'compra') refrescarCompra();
   vistaAnterior = tipo;

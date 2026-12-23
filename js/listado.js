@@ -1,8 +1,7 @@
 // Listado de recetas de la pantalla principal.
 
 import { compararTitulos } from './texto.js';
-import { el } from './dom.js';
-import { rutaMini } from './fotos.js';
+import { el, icono } from './dom.js';
 
 export const NOMBRES_DIFICULTAD = { 1: 'Muy fácil', 2: 'Fácil', 3: 'Media', 4: 'Difícil', 5: 'Muy difícil' };
 
@@ -37,30 +36,60 @@ export function filasListado(recetas) {
     }));
 }
 
-function tarjeta(f, verFoto) {
-  let mini = el('span', { class: 'miniatura vacia', 'aria-hidden': 'true' }, '🍽');
-  if (f.foto && verFoto) {
-    mini = el('img', { class: 'miniatura', alt: '', loading: 'lazy' });
-    verFoto(mini, rutaMini(f.foto));
-  }
-  const datos = [f.tiempo && `⏱ ${f.tiempo}`, f.dificultad].filter(Boolean).join(' · ');
-  const cabeza = el(
-    'div',
-    { class: 'receta-cabeza' },
-    el('h3', {}, f.titulo),
-    f.estrellas && el('span', { class: 'estrellas', title: `${f.puntuacion} de 5`, 'aria-label': `Puntuación: ${f.puntuacion} de 5` }, f.estrellas),
-  );
-  const resumen = (f.categoria || datos) &&
-    el('p', { class: 'receta-datos' }, f.categoria && el('span', { class: 'categoria' }, f.categoria), datos && el('span', {}, datos));
-  return el('li', { class: 'receta' }, el('a', { href: `#receta/${encodeURIComponent(f.id)}`, class: 'receta-enlace' }, mini, el('div', { class: 'receta-texto' }, cabeza, resumen)));
+/** Dibujo y color de una receta sin foto, según lo que lleva. */
+export function ilustracion({ categorias = [], proteinas = [] } = {}) {
+  const p = proteinas ?? [];
+  if (categorias.some((c) => /postre|dulce|tarta/i.test(c))) return { dibujo: 'postre', tono: 'rosa' };
+  if (p.some((x) => x.startsWith('pescado') || x === 'marisco')) return { dibujo: 'pescado', tono: 'azul' };
+  if (p.some((x) => x.startsWith('carne'))) return { dibujo: 'olla', tono: 'tomate' };
+  if (p.includes('huevo')) return { dibujo: 'huevo', tono: 'mantequilla' };
+  return { dibujo: 'cuenco', tono: 'verde' };
 }
 
-/** Pinta el listado en `contenedor`; sin recetas, una invitación a crear la primera. `verFoto(img, ruta)` carga miniaturas. */
+/** Foto de la receta o, si no tiene, su dibujo. `perezosa`: se descarga al acercarse a la pantalla. */
+export function imagenReceta(receta, verFoto, { clase = '', perezosa = false } = {}) {
+  const { dibujo, tono } = ilustracion(receta);
+  const caja = el('span', { class: `imagen tono-${tono} ${clase}`.trim(), 'aria-hidden': 'true' }, icono(`d-${dibujo}`, 'dibujo'));
+  if (!receta?.foto || !verFoto) return caja;
+  const img = el('img', { alt: '' });
+  caja.append(img);
+  if (perezosa) alAcercarse(img, () => verFoto(img, receta.foto));
+  else verFoto(img, receta.foto);
+  return caja;
+}
+
+let observador = null;
+const pendientesDeVer = new WeakMap();
+function alAcercarse(nodo, accion) {
+  observador ??= new IntersectionObserver((entradas) => {
+    for (const e of entradas) {
+      if (!e.isIntersecting) continue;
+      observador.unobserve(e.target);
+      pendientesDeVer.get(e.target)?.();
+    }
+  }, { rootMargin: '300px' });
+  pendientesDeVer.set(nodo, accion);
+  observador.observe(nodo);
+}
+
+function tarjeta(f, receta, verFoto) {
+  const datos = [f.tiempo && el('span', {}, icono('reloj'), f.tiempo), f.dificultad && el('span', {}, icono('gorro'), f.dificultad)].filter(Boolean);
+  return el('li', { class: 'receta' }, el('a', { href: `#receta/${encodeURIComponent(f.id)}`, class: 'receta-enlace' },
+    imagenReceta(receta, verFoto, { perezosa: true }),
+    el('div', { class: 'receta-texto' },
+      f.categoria && el('p', { class: 'categoria' }, f.categoria),
+      el('h3', {}, f.titulo),
+      el('p', { class: 'receta-datos' }, datos,
+        f.puntuacion && el('span', { class: 'nota-media', title: `${f.puntuacion} de 5`, 'aria-label': `Puntuación: ${f.puntuacion} de 5` }, icono('estrella', 'llena'), String(f.puntuacion))))));
+}
+
+/** Pinta el listado en `contenedor`; sin recetas, una invitación a crear la primera. `verFoto(img, ruta)` carga las fotos. */
 export function pintarListado(contenedor, recetas, verFoto) {
   const filas = filasListado(recetas);
+  const porId = new Map(recetas.map((r) => [r.id, r]));
   contenedor.replaceChildren(
     filas.length
-      ? el('ul', { class: 'lista-recetas' }, filas.map((f) => tarjeta(f, verFoto)))
-      : el('p', { class: 'vacio' }, 'Aún no hay recetas. Pulsa «＋ Nueva receta» para crear la primera.'),
+      ? el('ul', { class: 'lista-recetas' }, filas.map((f) => tarjeta(f, porId.get(f.id), verFoto)))
+      : el('p', { class: 'vacio' }, 'Aún no hay recetas. Pulsa «Nueva receta» para crear la primera.'),
   );
 }
