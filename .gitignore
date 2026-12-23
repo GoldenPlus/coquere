@@ -6,3 +6,6 @@ kanvas.json
 AGENTS.md
 .agents/
 .claude/
+
+# Fotos de recetas para procesar en local: nunca al repo público
+recetas_por_procesar/
