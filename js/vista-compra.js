@@ -2,12 +2,12 @@
 // marcar lo que se va comprando (lo ve toda la familia) y compartirla como texto.
 
 import {
-  generarLista, anadirALista, quitarDeLista, marcarEnLista, quitarMarcadas, textoCantidades, entradasEntre, rangoPeriodo,
+  generarLista, anadirALista, quitarDeLista, marcarEnLista, quitarMarcadas, textoCantidades, entradasEntre, rangoPeriodo, periodoPorDefecto,
   porSecciones, separarComprobar, textoParaCompartir, FICHERO_LISTA,
 } from './compra.js';
 import { leerFecha, anadirASiempreHay } from './menus.js';
 import { basicosDe, siempreHayDe } from './casa.js';
-import { sirvePara } from './ingredientes.js';
+import { cubre } from './ingredientes.js';
 import { hoyISO } from './vista-menu.js';
 import { $, el, aviso, ocupado } from './dom.js';
 
@@ -83,7 +83,7 @@ async function pasarASiempreHay(boton, l) {
 function linea(l, siempreHay) {
   const cantidad = textoCantidades(l);
   const para = l.manual ? 'Añadido a mano' : l.recetas.length ? `Para ${l.recetas.join(', ')}` : '';
-  const yaEsSiempreHay = siempreHay.some((n) => sirvePara(n, l.nombre));
+  const yaEsSiempreHay = siempreHay.some((n) => cubre(n, l.nombre));
   return el(
     'li',
     { class: `linea-compra${l.comprado ? ' comprado' : ''}` },
@@ -196,7 +196,7 @@ export async function refrescarCompra() {
 // ---------- Generar
 
 /** Cómo se nombra cada opción del selector en el texto de debajo. */
-const PERIODO_EN_TEXTO = { semana: 'esta semana', '2semanas': 'estas dos semanas', mes: 'este mes' };
+const PERIODO_EN_TEXTO = { semana: 'esta semana', proxima: 'la semana que viene', '2semanas': 'estas dos semanas', mes: 'este mes' };
 
 const rangoElegido = () => rangoPeriodo(hoyISO(), $('#form-compra').periodo.value);
 
@@ -210,7 +210,7 @@ function contarRecetas() {
 }
 
 function abrirGenerar() {
-  $('#form-compra').periodo.value = 'semana';
+  $('#form-compra').periodo.value = periodoPorDefecto(hoyISO());
   $('#compra-error').textContent = '';
   contarRecetas();
   $('#dlg-compra').showModal();

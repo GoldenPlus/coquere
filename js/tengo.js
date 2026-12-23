@@ -1,6 +1,6 @@
 // «Tengo…» (RC-12): recetas ordenadas por cuántos de los ingredientes que tienes llevan, con lo que falta.
 
-import { claveIngrediente, sirvePara } from './ingredientes.js';
+import { claveIngrediente, cubre, sirvePara } from './ingredientes.js';
 import { SIN_CANTIDAD } from './compra.js';
 import { compararTitulos } from './texto.js';
 
@@ -25,7 +25,7 @@ export function recetasConLoQueTengo(recetas, tengo, { siempreHay = [] } = {}) {
       if (!clave || vistos.has(clave)) continue;
       vistos.add(clave);
       if (SIN_CANTIDAD.has(i.unidad)) continue;
-      if ([...lista, ...siempreHay].some((t) => sirvePara(t, i.nombre))) continue;
+      if (lista.some((t) => sirvePara(t, i.nombre)) || siempreHay.some((n) => cubre(n, i.nombre))) continue;
       faltan.push(i.nombre);
     }
     resultado.push({ receta, usa, faltan });

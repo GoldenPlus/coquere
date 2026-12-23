@@ -156,3 +156,36 @@ test('regenerar las mismas fechas conserva «se ha acabado»', async () => {
   assert.equal(conListaGenerada(d, opciones).items.find((l) => l.id === 'r:sal').acabado, true);
   assert.equal(conListaGenerada(d, { ...opciones, desde: '2026-11-08' }).items.find((l) => l.id === 'r:sal').acabado, undefined);
 });
+
+test('regenerar la semana días después conserva lo marcado; otra semana lo olvida', async () => {
+  const { conMarca } = await import('../js/compra.js');
+  const opciones = { recetas, menus: [E('2026-11-13', 'comida', 'l', 4), E('2026-11-17', 'comida', 'l', 4)], desde: '2026-11-09', hasta: '2026-11-15' };
+  const d = conMarca(conListaGenerada(null, opciones), 'r:ajo', true);
+  const marcadas = (o) => conListaGenerada(d, { ...opciones, ...o }).items.filter((l) => l.comprado).map((l) => l.id);
+  assert.deepEqual(marcadas({ desde: '2026-11-11' }), ['r:ajo']);
+  assert.deepEqual(marcadas({ desde: '2026-11-16', hasta: '2026-11-22' }), []);
+  assert.deepEqual(marcadas({ hasta: '2026-11-22' }), []); // más días: puede hacer falta más cantidad
+});
+
+test('semana que viene: de lunes a domingo, y por defecto en fin de semana', async () => {
+  const { rangoPeriodo, periodoPorDefecto } = await import('../js/compra.js');
+  const semana = { desde: '2026-11-16', hasta: '2026-11-22' };
+  for (const hoy of ['2026-11-09', '2026-11-14', '2026-11-15']) assert.deepEqual(rangoPeriodo(hoy, 'proxima'), semana);
+  assert.deepEqual(['2026-11-13', '2026-11-14', '2026-11-15', '2026-11-16'].map(periodoPorDefecto), ['semana', 'proxima', 'proxima', 'semana']);
+});
+
+test('se redondea el total, no cada comida', () => {
+  const media = [R('m', 'Media', 4, [I(1, 'unidad', 'huevo'), I(1, 'cda', 'miel'), I(250, 'g', 'arroz')])];
+  const lista = (n, raciones) => lineasDeMenu({ recetas: media, menus: ['09', '10', '11'].slice(0, n).map((d) => E(`2026-11-${d}`, 'cena', 'm', raciones)), desde: '2026-11-09', hasta: '2026-11-15' });
+  const ver = (l) => Object.fromEntries(l.map((x) => [x.nombre, textoCantidades(x)]));
+  assert.deepEqual(ver(lista(3, 2)), { arroz: '375 g', huevo: '2', miel: '1 ½ cda' }); // 1,5 huevos → 2
+  assert.equal(ver(lista(2, 2)).huevo, '1');
+  assert.equal(ver(lista(1, 1)).huevo, '1'); // nunca 0
+  assert.deepEqual(sumarCantidades([{ cantidad: 1 / 3, unidad: 'unidad' }, { cantidad: 2 / 3, unidad: 'unidad' }]), [{ cantidad: 1, unidad: 'unidad' }]);
+});
+
+test('siempre hay aceite no esconde el atún en aceite', async () => {
+  const { separarComprobar } = await import('../js/compra.js');
+  const items = ['aceite de oliva', 'atún en aceite', 'Sales', 'pan de ajo'].map((nombre) => ({ id: nombre, nombre }));
+  assert.deepEqual(separarComprobar(items, ['aceite', 'sal', 'ajo']).aComprar.map((l) => l.id), ['atún en aceite', 'pan de ajo']);
+});

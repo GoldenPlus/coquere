@@ -26,6 +26,15 @@ export function sirvePara(tengo, ingrediente) {
 }
 
 /**
+ * ¿Lo que siempre hay en casa cubre este ingrediente? Más estricto que `sirvePara`: el ingrediente tiene que
+ * empezar por ello. «aceite» cubre «aceite de oliva», pero no «atún en aceite», que hay que comprarlo.
+ */
+export function cubre(siempreHay, ingrediente) {
+  const a = claveIngrediente(siempreHay);
+  return Boolean(a) && `${claveIngrediente(ingrediente)} `.startsWith(`${a} `);
+}
+
+/**
  * Nombres usados en las recetas, uno por clave, con la forma más usada y cuántas recetas lo llevan.
  * `excepto`: id de la receta que se está editando, para no contar sus propios ingredientes.
  */

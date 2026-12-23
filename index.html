@@ -8,13 +8,13 @@
   <title>Coquere</title>
   <link rel="icon" href="icono.svg" type="image/svg+xml">
   <!-- versiones: generado por npm run versionar -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-FHQsVs+SZtKaliOVfmLpj8BJ0InmTm59K4awR2cNZCs='; style-src 'self'; img-src 'self' blob: data:; connect-src https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-hwmBPw0TijSdtCz4tax8xlobeKqoMkZPjWZkX4MkAfk='; style-src 'self'; img-src 'self' blob: data:; connect-src https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
   <link rel="stylesheet" href="css/app.css?v=b118a0ec76">
   <script type="importmap">
   { "imports": {
       "./js/almacen.js": "./js/almacen.js?v=2c2105c5d6",
       "./js/casa.js": "./js/casa.js?v=ad839ede1d",
-      "./js/compra.js": "./js/compra.js?v=773665a7fc",
+      "./js/compra.js": "./js/compra.js?v=9be008c7ba",
       "./js/config.js": "./js/config.js?v=640e00eb72",
       "./js/dom.js": "./js/dom.js?v=749c587cc2",
       "./js/equilibrio.js": "./js/equilibrio.js?v=6fd866f00c",
@@ -27,17 +27,17 @@
       "./js/generador.js": "./js/generador.js?v=10e9db7e55",
       "./js/github.js": "./js/github.js?v=fd3d2078e2",
       "./js/hoy.js": "./js/hoy.js?v=c1934e2f88",
-      "./js/ingredientes.js": "./js/ingredientes.js?v=2c5828d8d7",
+      "./js/ingredientes.js": "./js/ingredientes.js?v=3daaaade87",
       "./js/listado.js": "./js/listado.js?v=f991ec5e74",
       "./js/main.js": "./js/main.js?v=dcd47b13fe",
       "./js/menus.js": "./js/menus.js?v=e95a0d4057",
       "./js/receta.js": "./js/receta.js?v=aaf8f429c0",
       "./js/recetas.js": "./js/recetas.js?v=89fc9e0555",
       "./js/secciones.js": "./js/secciones.js?v=97ca0b5f3e",
-      "./js/tengo.js": "./js/tengo.js?v=6577d17f3a",
+      "./js/tengo.js": "./js/tengo.js?v=0e508b9124",
       "./js/texto.js": "./js/texto.js?v=847e5e4645",
       "./js/vista-casa.js": "./js/vista-casa.js?v=018ccdd880",
-      "./js/vista-compra.js": "./js/vista-compra.js?v=122e9837df",
+      "./js/vista-compra.js": "./js/vista-compra.js?v=25b4aebffb",
       "./js/vista-menu.js": "./js/vista-menu.js?v=f8373f98be",
       "./js/vista-tengo.js": "./js/vista-tengo.js?v=d6adb25ff4"
   } }
@@ -253,10 +253,11 @@
   <dialog id="dlg-compra">
     <form id="form-compra" class="formulario" novalidate>
       <h2>Lista de la compra</h2>
-      <p class="ayuda">Junta los ingredientes de las recetas del menú desde hoy, con las raciones de cada comida. Sustituye la lista actual, pero lo que añadiste a mano se queda.</p>
+      <p class="ayuda">Junta los ingredientes de las recetas del menú, con las raciones de cada comida. Sustituye la lista actual, pero lo que añadiste a mano se queda.</p>
       <label>Para
         <select name="periodo">
           <option value="semana" selected>Semana actual</option>
+          <option value="proxima">Semana que viene</option>
           <option value="2semanas">2 semanas</option>
           <option value="mes">Mes completo</option>
         </select>
